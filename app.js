@@ -46,8 +46,8 @@ function render() {
   const s = cur && cur.steps[cur.i];
   document.body.className = cur ? `work ${s && cur.phase !== 'ready' ? cur.phase : ''}` : '';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(cur ? document.body : document.getElementById('top')).backgroundColor;
-  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage }[tab]();
-  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (tab === 'test' && k === 'results') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
+  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm }[tab]();
+  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (tab === 'test' && k === 'results') || (tab === 'meal' && k === 'meals') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
   tick();
 }
 
@@ -133,6 +133,7 @@ function closeSession() { cur = null; armed = null; keep(); if (lock) lock.relea
 function setStage(k, d) { data.stages[k] = Math.min(T[k].stages.length - 1, Math.max(0, L.stageOf(data.stages, k) + d)); save(); render(); toast(`${T[k].name}: tahap ${data.stages[k] + 1}`); }
 
 const DO = {
+  ...MEAL_DO,
   tab: k => { tab = k; armed = null; open = null; render(); scrollTo(0, 0); },
   start: () => begin(),
   solo: k => begin(k),
@@ -209,6 +210,7 @@ document.addEventListener('change', async e => {
   for (const k in d.stages) data.stages[k] = Math.max(data.stages[k] || 0, d.stages[k]);
   save(); render(); toast('Cadangan digabungkan');
 });
+if (!cur) { draft = read(DRAFT); if (draft) { draft.photo = null; tab = 'meal'; } } // lanjutkan isian yang belum disimpan
 render();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const had = navigator.serviceWorker.controller;
