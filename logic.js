@@ -53,11 +53,12 @@ const Logic = (() => {
     if (!mini) steps.push(STRETCH[type]);
     return steps;
   }
-  const nextType = logs => (logs.length && logs[logs.length - 1].type === 'A' ? 'B' : 'A');
-  const daysSince = (logs, today) => (logs.length ? dayNum(today) - dayNum(logs[logs.length - 1].date) : null);
+  const full = logs => logs.filter(l => !l.solo); // latihan satu gerakan tidak mengubah giliran
+  const nextType = logs => ((full(logs).pop() || {}).type === 'A' ? 'B' : 'A');
+  const daysSince = (logs, today) => (full(logs).length ? dayNum(today) - dayNum(full(logs).pop().date) : null);
   function weekCount(logs, today) { // minggu dimulai Senin
     const n = dayNum(today), monday = n - ((n + 3) % 7);
-    return logs.filter(l => dayNum(l.date) >= monday && dayNum(l.date) <= n).length;
+    return full(logs).filter(l => dayNum(l.date) >= monday && dayNum(l.date) <= n).length;
   }
   function readyToLevel(logs, stages) {
     const last = logs[logs.length - 1];
@@ -70,7 +71,7 @@ const Logic = (() => {
     });
   }
   function totals(logs) {
-    const r = { sessions: logs.length, reps: 0, secs: 0 };
+    const r = { sessions: full(logs).length, reps: 0, secs: 0 };
     for (const l of logs) for (const k in l.sets) if (TRACKS[k])
       r[TRACKS[k].unit === 'rep' ? 'reps' : 'secs'] += l.sets[k].reduce((a, b) => a + b, 0);
     return r;
@@ -88,7 +89,7 @@ const Logic = (() => {
     out.push(`Total: ${t.sessions} sesi, ${t.reps} rep, ${t.secs} detik menahan`);
     out.push('Tahap sekarang: ' + ['lsit', 'handstand', 'lever'].map(k => TRACKS[k].stages[stageOf(data.stages, k)].name).join('; '), '');
     for (const l of data.logs) {
-      const p = [`${l.date} Sesi ${l.type}${l.mini ? ' (5 menit)' : ''}`];
+      const p = [l.solo ? `${l.date} Satu gerakan` : `${l.date} Sesi ${l.type}${l.mini ? ' (5 menit)' : ''}`];
       for (const k in l.sets) if (TRACKS[k] && l.sets[k].length)
         p.push(`${TRACKS[k].stages[stageOf(l.stages, k)].name} ${l.sets[k].join('/')} ${TRACKS[k].unit}`);
       if (l.sleep != null) p.push(`tidur ${l.sleep} jam`);
@@ -104,7 +105,7 @@ const Logic = (() => {
     if (!d || !Array.isArray(d.logs)) return null;
     const pick = o => Object.fromEntries(Object.keys(TRACKS).filter(k => o && num(o[k])).map(k => [k, o[k]]));
     const logs = d.logs.filter(l => l && date(l.date) && (l.type === 'A' || l.type === 'B') && l.sets).map(l => ({
-      id: String(l.id), date: l.date, type: l.type, mini: !!l.mini, stages: pick(l.stages),
+      id: String(l.id), date: l.date, type: l.type, mini: !!l.mini, solo: !!l.solo, stages: pick(l.stages),
       sets: Object.fromEntries(Object.keys(TRACKS).filter(k => Array.isArray(l.sets[k])).map(k => [k, l.sets[k].filter(num)])),
       sleep: num(l.sleep) ? l.sleep : null, shoulder: num(l.shoulder) ? l.shoulder : null, note: String(l.note || '').slice(0, 300),
     }));

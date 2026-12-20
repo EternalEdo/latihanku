@@ -1,8 +1,8 @@
 // Menyimpan aplikasi supaya bisa dibuka tanpa internet. Pembaruan diambil di latar belakang.
-const CACHE = 'latihanku-1';
-const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'latihanku-2';
+const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'views.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+  caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
     .then(ks => Promise.all(ks.filter(k => k.startsWith('latihanku-') && k !== CACHE).map(k => caches.delete(k))))
