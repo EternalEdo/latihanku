@@ -1,0 +1,59 @@
+:root{--bg:#e9eef2;--card:#fff;--ink:#14263a;--mute:#52677a;--line:#cfd9e1;--main:#1557a8;--bad:#a92c2c}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:34px;line-height:1.12;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:20px;margin:30px 0 10px}
+p{margin:0 0 12px}
+.mute{color:var(--mute)}
+.small{font-size:15px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f2a71b;outline-offset:2px}
+.big{display:block;width:100%;min-height:62px;font-size:20px;background:var(--main);border-color:var(--main);color:#fff;margin-top:12px}
+.wide{display:block;width:100%;margin-top:10px}
+.plain{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.danger{color:var(--bad)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.note{background:#fff1cc;border-radius:12px;padding:12px 14px;margin:14px 0}
+.list{list-style:none;margin:16px 0;padding:0;background:var(--card);border-radius:14px}
+.list li{display:flex;justify-content:space-between;gap:14px;padding:12px 16px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list b{text-align:right;white-space:nowrap}
+.totals{display:flex;gap:8px;margin:14px 0}
+.totals div{flex:1;background:var(--card);border-radius:14px;padding:12px}
+.totals b{display:block;font-size:28px;line-height:1.15}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin:10px 0}
+.card .head{display:flex;justify-content:space-between;gap:10px;font-weight:650}
+.bars{display:flex;align-items:flex-end;gap:5px;height:84px;margin-top:10px}
+.bars div{flex:0 1 34px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}
+.bars i{display:block;background:var(--main);border-radius:4px 4px 0 0;min-height:3px}
+label{display:block;margin:14px 0 6px;font-weight:600}
+input[type=number],textarea{width:100%;border:1px solid #8fa1b0;border-radius:12px;padding:12px;background:#fff}
+input[type=range]{width:100%;height:36px;accent-color:var(--main)}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:173px;border:0;border-radius:0;background:none;min-height:60px;color:var(--mute)}
+nav button[aria-current=page]{color:var(--main);box-shadow:inset 0 3px var(--main)}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw}
+#toast.show{opacity:1}
+/* Saat latihan, warna seluruh layar menunjukkan fase supaya terbaca dari jauh. */
+body.work nav{display:none}
+body.work main{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+body.work .mid{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:10px 0}
+body.prep{background:#ffc83d}
+body.hold{background:#1557a8;color:#fff}
+body.rest{background:#bfe5cd}
+body.hold .mute,body.prep .mute,body.rest .mute{color:inherit}
+body.hold .big{background:#fff;color:#14263a;border-color:#fff}
+.clock{font-size:min(40vw,200px);font-weight:750;line-height:1;letter-spacing:-.05em}
+.bar{height:6px;flex:none;background:#14263a26;border-radius:3px;margin-bottom:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor}
+.step{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0}
+.step button{width:64px;height:64px;font-size:28px;padding:0;color:var(--ink)}
+.step b{font-size:64px;line-height:1;min-width:1.6em;text-align:center}
+.step.sm b{font-size:36px}
+.step.sm button{width:52px;height:52px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
