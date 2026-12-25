@@ -46,8 +46,8 @@ function render() {
   const s = cur && cur.steps[cur.i];
   document.body.className = cur ? `work ${s && cur.phase !== 'ready' ? cur.phase : ''}` : '';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(cur ? document.body : document.getElementById('top')).backgroundColor;
-  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, cardio: cardioPage }[tab]();
-  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (tab === 'test' && k === 'results') || (tab === 'meal' && k === 'meals') || (tab === 'recipe' && k === 'recipes') || (tab === 'cardio' && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
+  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, dokeh: dokehPage, cardio: cardioPage }[tab]();
+  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (tab === 'test' && k === 'results') || (tab === 'meal' && k === 'meals') || ((tab === 'recipe' || tab === 'dokeh') && k === 'recipes') || (tab === 'cardio' && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
   tick();
 }
 

@@ -71,6 +71,13 @@ const RECIPES = [{
 }];
 const RICE = { kcal: [130, 2.7, 28, 0.3], raw: 0.41, price: 15 }; // gizi per 100 g nasi, gram beras per gram nasi, rupiah per gram beras
 const RICE_PICK = [[400, 'Libur · 2x makan'], [250, 'Kampus · 3x makan'], [0, 'Tanpa nasi']];
+// Ayam geprek D'Okeh, bagian dada. Perkiraan dari geprek pada umumnya, bukan data resmi. gizi per gram ayam tanpa tulang.
+const GEPREK = { key: 'latihanku-geprek', name: "Ayam geprek D'Okeh", grams: 130, gizi: [340, 29, 12, 19].map(x => x / 130), sambal: [80, 1, 3, 7] };
+let withGeprek = false, geprekDraft = null;
+function geprek() { // ukuran yang sudah diisi sendiri, atau perkiraan
+  const g = read(GEPREK.key) || {}, ok = v => typeof v === 'number' && v > 0;
+  return { grams: ok(g.grams) ? g.grams : GEPREK.grams, price: ok(g.price) ? g.price : null, measured: ok(g.grams) };
+}
 let recipeId = null, portions = 1, rice = [0, 6].includes(new Date().getDay()) ? 400 : 250;
 
 const rp = n => 'Rp' + (Math.round(n / 100) * 100).toLocaleString('id-ID');
@@ -78,12 +85,19 @@ const portionQty = n => {
   const whole = Math.floor(n), part = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[n - whole];
   return part ? (whole || '') + part : String(n).replace('.', ',');
 };
-function nutrition(r, grams) { // per porsi
+function nutrition(r, grams, ayam) { // per porsi
   const rows = r.gizi.map(([name, ...v]) => [name, v]);
+  if (ayam) { const g = geprek().grams; rows.push([`Geprek ${L.dec(g)} g`, GEPREK.gizi.map(x => x * g)], ['Sambal', GEPREK.sambal]); }
   if (grams) rows.push([`Nasi ${grams} g`, RICE.kcal.map(x => x * grams / 100)]);
   return { rows, total: [0, 1, 2, 3].map(i => rows.reduce((a, x) => a + x[1][i], 0)) };
 }
-const portionCost = (r, grams) => r.buy.reduce((a, b) => a + b.qty / b.pack * b.price, r.pantryCost) + grams * RICE.raw * RICE.price;
+const riceCost = grams => grams * RICE.raw * RICE.price;
+const portionCost = (r, grams, ayam) => r.buy.reduce((a, b) => a + b.qty / b.pack * b.price, r.pantryCost) + riceCost(grams) + (ayam ? geprek().price || 0 : 0);
+const ricePick = () => `<h3 class="lbl">Nasi per porsi</h3><div class="cards three">${RICE_PICK.map(([g, t]) => card('rice', g, t, g ? `${g} g` : '0 g', rice === g)).join('')}</div>`;
+const gizi3 = (total, cost) => `<div class="stats"><div><b>${Math.round(total[0]).toLocaleString('id-ID')}</b>kkal</div><div><b>${Math.round(total[1])} g</b>protein</div><div><b>${cost}</b>rupiah</div></div>`;
+const giziTable = (rows, total) => `<table class="tight-t"><tr><th>Bahan</th><th>kkal</th><th>Prot</th><th>Karbo</th><th>Lemak</th></tr>
+      ${rows.concat([['<b>Total</b>', total]]).map(([name, v]) => `<tr><td>${name}</td>${v.map(x => `<td>${Math.round(x)}</td>`).join('')}</tr>`).join('')}</table>
+    <p class="muted under">Protein, karbo, dan lemak dalam gram. Semua angka perkiraan.</p>`;
 const packs = (b, n) => Math.ceil(b.qty * n / b.pack);
 
 function recipesPage() {
@@ -91,17 +105,35 @@ function recipesPage() {
     ${RECIPES.map(r => {
       const t = nutrition(r, 0).total;
       return `<button class="pick dish" data-do="recipe" data-k="${r.id}"><span class="dish-i">${r.icon}</span><span><strong>${r.name}</strong><small>${Math.round(t[0])} kkal · ${Math.round(t[1])} g protein · ± ${rp(portionCost(r, 0))}</small><small>Per porsi, belum termasuk nasi</small></span></button>`;
-    }).join('')}`;
+    }).join('')}
+    <h3>🛍️ Beli jadi</h3><button class="pick dish" data-do="dokeh"><span class="dish-i">🍗</span><span><strong>${GEPREK.name}</strong><small>${(t => `${Math.round(t[0])} kkal · ${Math.round(t[1])} g protein`)(nutrition({ gizi: [] }, 0, true).total)}</small><small>Dada dan sambal, belum termasuk nasi</small></span></button>`;
+}
+function dokehPage() {
+  const g = geprek(), { rows, total } = nutrition({ gizi: [] }, rice, true), d = geprekDraft = geprekDraft || { whole: '', bone: '', price: g.price ? String(g.price) : '' };
+  const field = (k, label, hint) => `<label for="g-${k}">${label}</label><input type="text" inputmode="decimal" id="g-${k}" data-g="${k}" maxlength="8" placeholder="${hint}" value="${esc(d[k])}">`;
+  return `${btn('tab', '← Semua resep', 'small', 'recipes')}
+    <h2>🍗 ${GEPREK.name}</h2><p class="muted">Bagian dada, sambal sedang (± 1 sdm)</p>
+    ${ricePick()}
+    <section class="hero gap"><span class="tag">Gizi 1 porsi</span>${gizi3(total, g.price ? rp(g.price + riceCost(rice)).slice(2) : '?')}
+      ${btn('eatDokeh', '🍱 Catat sudah makan ini', 'wide')}</section>
+    <div class="box ${g.measured ? 'tip' : 'warn'}"><b>${g.measured ? 'Memakai ukuranmu' : 'Masih perkiraan'}</b>${g.measured ? `Ayam tanpa tulang ${L.dec(g.grams)} g.` : `Dianggap ${GEPREK.grams} g ayam tanpa tulang. Timbang sekali supaya lebih dekat.`} Ini bukan data resmi D'Okeh.</div>
+    <h3>⚖️ Ukuran ayammu</h3><p class="muted">Timbang ayam tanpa sambal, lalu timbang tulangnya setelah makan.</p>
+    ${field('whole', 'Ayam dengan tulang (gram)', '170')}${field('bone', 'Tulang sisa (gram)', '40')}${field('price', 'Harga ayam tanpa nasi (Rp)', 'Boleh kosong')}
+    ${btn('saveGeprek', 'Simpan ukuran', 'pri big')}${g.measured || g.price ? btn('resetGeprek', armed === 'resetGeprek' ? 'Tekan lagi' : 'Kembali ke perkiraan', 'wide') : ''}
+    <h3>📊 Rincian gizi 1 porsi</h3>${giziTable(rows, total)}`;
 }
 function recipePage() {
-  const r = RECIPES.find(x => x.id === recipeId), { rows, total } = nutrition(r, rice), n = portions;
+  const r = RECIPES.find(x => x.id === recipeId), { rows, total } = nutrition(r, rice, withGeprek), n = portions, ayam = geprek();
   const raw = Math.round(rice * n * RICE.raw / 5) * 5;
   return `${btn('tab', '← Semua resep', 'small', 'recipes')}
     <h2>${r.icon} ${r.name}</h2><p class="muted">${r.time}</p>
     <h3 class="lbl">Masak berapa porsi</h3><div class="cards four">${[1, 2, 3, 4].map(x => `<button class="pick" data-do="portions" data-k="${x}" aria-pressed="${n === x}">${x}</button>`).join('')}</div>
-    <h3 class="lbl">Nasi per porsi</h3><div class="cards three">${RICE_PICK.map(([g, t]) => card('rice', g, t, g ? `${g} g` : '0 g', rice === g)).join('')}</div>
+    ${ricePick()}
+    <h3 class="lbl">Tambah ayam D'Okeh?</h3><div class="cards">${card('geprek', '', 'Masakan saja', 'Tidak', !withGeprek)}${card('geprek', '1', `+ ${Math.round(GEPREK.gizi[1] * ayam.grams + GEPREK.sambal[1])} g protein`, '🍗 Ya', withGeprek)}</div>
     <section class="hero gap"><span class="tag">Gizi 1 porsi</span>
-      <div class="stats"><div><b>${Math.round(total[0]).toLocaleString('id-ID')}</b>kkal</div><div><b>${Math.round(total[1])} g</b>protein</div><div><b>${rp(portionCost(r, rice)).slice(2)}</b>rupiah</div></div>
+      ${gizi3(total, rp(portionCost(r, rice, withGeprek)).slice(2))}
+      ${withGeprek && !ayam.price ? '<p class="muted">Harga ayam belum dihitung. Isi di menu Ayam geprek D\'Okeh.</p>' : ''}
+      ${withGeprek && total[0] > 1200 ? '<p class="muted">Porsinya besar. Kurangi nasi, atau simpan setengah masakannya untuk besok.</p>' : ''}
       ${btn('eat', '🍱 Catat sudah makan ini', 'wide')}</section>
 
     <h3>🛒 Yang harus dibeli</h3><p class="muted">Untuk ${n} porsi, dibulatkan ke kemasan terkecil di pasar.</p>
@@ -119,17 +151,33 @@ function recipePage() {
     ${r.keep ? `<div class="box focus"><b>Tahan berapa lama?</b>${r.keep}</div>` : ''}
 
     <h3>📊 Rincian gizi 1 porsi</h3>
-    <table class="tight-t"><tr><th>Bahan</th><th>kkal</th><th>Prot</th><th>Karbo</th><th>Lemak</th></tr>
-      ${rows.concat([['<b>Total</b>', total]]).map(([name, v]) => `<tr><td>${name}</td>${v.map(x => `<td>${Math.round(x)}</td>`).join('')}</tr>`).join('')}</table>
-    <p class="muted under">Protein, karbo, dan lemak dalam gram. Semua angka perkiraan.</p>`;
+    ${giziTable(rows, total)}`;
 }
 const RECIPE_DO = {
-  recipe: k => { recipeId = k; portions = 1; DO.tab('recipe'); },
+  recipe: k => { recipeId = k; portions = 1; withGeprek = false; DO.tab('recipe'); },
   portions: k => { portions = +k; render(); },
   rice: k => { rice = +k; render(); },
+  geprek: k => { withGeprek = !!k; render(); },
+  dokeh: () => { geprekDraft = null; DO.tab('dokeh'); },
+  saveGeprek: () => {
+    const d = geprekDraft, whole = commaNum(d.whole), bone = commaNum(d.bone) ?? 0, price = commaNum(d.price.replace(/[.\s]/g, '')), old = geprek();
+    if (whole == null && price == null) { toast('Isi berat ayam atau harganya dulu'); return; }
+    const grams = whole == null ? (old.measured ? old.grams : null) : whole - bone;
+    if (whole != null && !(grams >= 20 && grams <= 600)) { toast('Beratnya belum benar. Periksa lagi angkanya.'); return; }
+    if (price != null && !(price > 0 && price <= 500000)) { toast('Harganya belum benar'); return; }
+    if (put(GEPREK.key, { grams, price })) { geprekDraft = null; render(); scrollTo(0, 0); toast('Ukuran tersimpan'); }
+  },
+  resetGeprek: () => { if (arm('resetGeprek')) { put(GEPREK.key, null); geprekDraft = null; render(); } },
+  eatDokeh: () => logFood([geprekItem()]),
   eat: () => {
     const items = [{ name: RECIPES.find(x => x.id === recipeId).name, qty: '1', unit: 'porsi' }];
-    if (rice) items.push({ name: 'Nasi putih', qty: String(rice), unit: 'gram' });
-    setDraft({ ...newDraft(), items }); DO.tab('meal');
+    if (withGeprek) items.push(geprekItem());
+    logFood(items);
   },
 };
+const geprekItem = () => ({ name: GEPREK.name + ' dada', qty: L.dec(geprek().grams), unit: 'gram' });
+function logFood(items) {
+  if (rice) items.push({ name: 'Nasi putih', qty: String(rice), unit: 'gram' });
+  setDraft({ ...newDraft(), items }); DO.tab('meal');
+}
+document.addEventListener('input', e => { const g = e.target.dataset.g; if (g && geprekDraft) geprekDraft[g] = e.target.value; });
