@@ -177,3 +177,9 @@ input[type=text],input[type=date],select{width:100%;min-width:0;min-height:52px;
 .trend circle{fill:var(--accent)}
 summary{padding:14px 0;font-weight:600;cursor:pointer}
 .cards.one{grid-template-columns:1fr;margin-top:10px}
+.flexrow{padding:6px 0}
+.flexrow>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:16px}
+.flexrow small{color:var(--muted)}
+.prog.half{position:relative;margin:6px 0 4px}
+.prog.half::after{content:"";position:absolute;left:50%;top:0;width:2px;height:100%;background:var(--muted)}
+a{color:var(--accent)}

@@ -35,12 +35,12 @@ const Logic = (() => {
   // Kelenturan: tiap set 30-45 detik, berhenti otomatis di 45.
   const flex = (name, sets, how, sides) => ({ name, unit: 'detik', fixed: true, flex: true, stages: [{ name, how: how + ' Tarikan ringan sampai sedang, napas pelan.', sets, lo: 30, hi: 45, goal: null, rest: 15, ...(sides ? { sides } : {}) }] });
   Object.assign(TRACKS, {
-    fham: flex('Hamstring duduk', 4, 'Satu kaki lurus, kaki lain ditekuk ke samping. Condong ke depan dari pinggul, punggung tetap panjang.', true),
+    fham: flex('Hamstring duduk', 6, 'Satu kaki lurus, kaki lain ditekuk ke samping. Condong ke depan dari pinggul, punggung tetap panjang.', true),
     fhip: flex('Pinggul depan', 4, 'Posisi lunge, lutut belakang di lantai. Kencangkan bokong, lalu dorong pinggul sedikit ke depan. Sisi yang disebut adalah kaki belakang.', true),
     fglute: flex('Bokong angka 4', 4, 'Berbaring, letakkan mata kaki di atas lutut kaki lain, lalu tarik paha ke arah dada. Sisi yang disebut adalah kaki yang disilangkan.', true),
     fadd: flex('Paha dalam', 2, 'Duduk, satukan kedua telapak kaki, lutut dibiarkan turun ke samping. Jangan menekan lutut dengan tangan.'),
-    fcalf: flex('Betis di dinding', 2, 'Tangan di dinding, kaki belakang lurus dan tumit menempel lantai. Sisi yang disebut adalah kaki belakang.', true),
-    fbahu: flex('Bahu dan ketiak', 2, 'Berdiri menghadap dinding, telapak setinggi dada. Mundur, lengan lurus, bungkuk dari pinggul, lalu biarkan dada turun ke arah lantai.'),
+    fcalf: flex('Betis di dinding', 4, 'Tangan di dinding, kaki belakang lurus dan tumit menempel lantai. Sisi yang disebut adalah kaki belakang.', true),
+    fbahu: flex('Bahu dan ketiak', 3, 'Berdiri menghadap dinding, telapak setinggi dada. Mundur, lengan lurus, bungkuk dari pinggul, lalu biarkan dada turun ke arah lantai.'),
     fdada: flex('Dada di pintu', 2, 'Lengan bawah di kedua sisi kusen pintu, siku setinggi bahu. Condong pelan ke depan. Turunkan siku kalau bahu depan terasa menjepit.'),
     fback: flex('Perut dan punggung', 2, 'Tengkurap, tumpu di lengan bawah, angkat dada pelan. Pinggul tetap di lantai. Kurangi kalau pinggang menekan.'),
     fwrist: flex('Pergelangan tangan', 2, 'Berlutut, telapak di lantai dengan jari ke arah lutut. Geser badan ke belakang sedikit saja.'),
@@ -76,6 +76,16 @@ const Logic = (() => {
   function weekCount(logs, today, flex) { // minggu dimulai Senin
     const n = dayNum(today), monday = n - ((n + 3) % 7);
     return (flex ? logs.filter(l => l.type === 'F' && !l.solo) : full(logs)).filter(l => dayNum(l.date) >= monday && dayNum(l.date) <= n).length;
+  }
+  // Patokan per kelompok otot per minggu: Ingram dkk. 2025 (manfaat maksimal di 10 menit), Thomas dkk. 2018 (minimal 5 menit).
+  const FLEX = { enough: 5, max: 10 };
+  function flexWeek(logs, today, back = 0) { // menit per otot; untuk kiri dan kanan dipakai sisi yang paling sedikit
+    const n = dayNum(today), from = n - ((n + 3) % 7) - back * 7;
+    const week = logs.filter(l => dayNum(l.date) >= from && dayNum(l.date) < from + 7), sum = a => a.reduce((x, y) => x + y, 0) / 60;
+    return Object.keys(TRACKS).filter(k => TRACKS[k].flex).map(k => {
+      const sets = week.map(l => l.sets[k] || []), side = r => sum(sets.flatMap(a => a.filter((_, i) => i % 2 === r)));
+      return { key: k, name: TRACKS[k].name, sides: !!TRACKS[k].stages[0].sides, min: TRACKS[k].stages[0].sides ? Math.min(side(0), side(1)) : sum(sets.flat()) };
+    });
   }
   function readyToLevel(logs, stages) {
     const last = logs.filter(l => l.shoulder != null).pop();
@@ -126,13 +136,15 @@ const Logic = (() => {
       if (l.note) p.push(`catatan: ${l.note}`);
       out.push(p.join(' | '));
     }
+    const lentur = flexWeek(data.logs, today).filter(x => x.min > 0);
+    if (lentur.length) out.push('', 'KELENTURAN MINGGU INI (menit per otot, patokan 5-10)', lentur.map(x => `${x.name} ${dec(Math.round(x.min * 10) / 10)}`).join(', '));
     if (data.cardio && data.cardio.length) {
       out.push('', 'KARDIO');
       for (const c of data.cardio) out.push([c.date, c.kind, `${dec(c.min)} menit`, c.km ? `${dist(c)} (${pace(c)})` : '', c.note ? `catatan: ${c.note}` : ''].filter(Boolean).join(' | '));
     }
     if (data.body && data.body.length) {
       out.push('', 'BADAN');
-      for (const b of data.body) out.push([b.date, b.kg != null ? `${dec(b.kg)} kg` : '', b.waist != null ? `lingkar perut ${dec(b.waist)} cm` : ''].filter(Boolean).join(' | '));
+      for (const b of data.body) out.push([b.date, b.kg != null ? `${dec(b.kg)} kg` : '', b.waist != null ? `lingkar perut ${dec(b.waist)} cm` : '', b.reach != null ? `jari ke ujung kaki kurang ${dec(b.reach)} cm` : ''].filter(Boolean).join(' | '));
     }
     return out.join('\n');
   }
@@ -149,9 +161,9 @@ const Logic = (() => {
     const tests = (Array.isArray(d.tests) ? d.tests : []).filter(t => t && date(t.date)).map(t => ({ date: t.date, max: pick(t.max) }));
     const cardio = (Array.isArray(d.cardio) ? d.cardio : []).filter(c => c && date(c.date) && num(c.min) && c.min > 0 && c.kind).map(c => ({
       id: String(c.id), date: c.date, kind: String(c.kind).slice(0, 40), min: c.min, km: num(c.km) && c.km > 0 ? c.km : null, note: String(c.note || '').slice(0, 300) }));
-    const body = (Array.isArray(d.body) ? d.body : []).filter(b => b && date(b.date) && (num(b.kg) || num(b.waist))).map(b => ({ id: String(b.id), date: b.date, kg: num(b.kg) ? b.kg : null, waist: num(b.waist) ? b.waist : null }));
+    const body = (Array.isArray(d.body) ? d.body : []).filter(b => b && date(b.date) && (num(b.kg) || num(b.waist) || num(b.reach))).map(b => ({ id: String(b.id), date: b.date, kg: num(b.kg) ? b.kg : null, waist: num(b.waist) ? b.waist : null, reach: num(b.reach) ? b.reach : null }));
     return { logs, tests, cardio, body, stages: pick(d.stages) };
   }
-  return { TRACKS, BASE, build, nextType, daysSince, weekCount, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
+  return { TRACKS, BASE, build, nextType, daysSince, weekCount, flexWeek, FLEX, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

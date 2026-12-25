@@ -1,15 +1,16 @@
 // Berat badan dan lingkar perut. Boleh diisi salah satu. Disimpan di data.body, hanya di perangkat.
-const BODY = [['kg', 'Berat', 'kg'], ['waist', 'Lingkar perut', 'cm']];
+const BODY = [['kg', 'Berat', 'kg'], ['waist', 'Lingkar perut', 'cm'], ['reach', 'Jari ke ujung kaki', 'cm']];
 let bodyDraft = null;
-const newBody = () => ({ date: L.dateKey(), kg: '', waist: '' });
+const newBody = () => ({ date: L.dateKey(), kg: '', waist: '', reach: '' });
 
 function bodyPage() {
   const d = bodyDraft = bodyDraft || newBody();
-  return `<span class="tag f">Badan</span><h2>Catat badan</h2><p class="lead">Boleh isi salah satu saja. Cukup seminggu sekali.</p>
+  return `<span class="tag f">Badan</span><h2>Catat badan</h2><p class="lead">Boleh isi sebagian saja. Cukup seminggu sekali.</p>
     <label for="b-date">Tanggal</label><input type="date" id="b-date" data-b="date" max="${L.dateKey()}" value="${esc(d.date)}">
     <label for="b-kg">Berat badan (kg)</label><input type="text" inputmode="decimal" id="b-kg" data-b="kg" maxlength="6" value="${esc(d.kg)}">
     <label for="b-waist">Lingkar perut (cm)</label><input type="text" inputmode="decimal" id="b-waist" data-b="waist" maxlength="6" value="${esc(d.waist)}">
-    <div class="box tip"><b>Cara ukur</b>Pagi sebelum makan. Pita sejajar pusar, napas biasa, perut tidak ditahan.</div>
+    <label for="b-reach">Jarak jari tangan ke ujung kaki (cm)</label><input type="text" inputmode="decimal" id="b-reach" data-b="reach" maxlength="6" placeholder="0 kalau sudah menyentuh" value="${esc(d.reach)}">
+    <div class="box tip"><b>Cara ukur</b>Berat dan perut: pagi sebelum makan, pita sejajar pusar, perut tidak ditahan. Jarak jari: setelah latihan, duduk dengan kedua kaki lurus, raih ujung kaki tanpa memaksa.</div>
     ${btn('saveBody', 'Simpan', 'pri big')}${btn('tab', 'Batal', 'wide', 'results')}`;
 }
 function trend(list, k) { // garis sederhana, skala mengikuti nilai terkecil dan terbesar
@@ -19,7 +20,7 @@ function trend(list, k) { // garis sederhana, skala mengikuti nilai terkecil dan
   return `<svg class="trend" viewBox="0 0 300 70" role="img" aria-label="Dari ${L.dec(v[0])} ke ${L.dec(v[v.length - 1])}"><polyline points="${pts.map(p => p.map(n => n.toFixed(1)).join()).join(' ')}"/>${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4"/>`).join('')}</svg>`;
 }
 function bodyResults() {
-  return `<h3>⚖️ Badan</h3>${data.body.length ? '' : '<div class="box">Belum ada catatan berat atau lingkar perut.</div>'}
+  return `<h3>⚖️ Badan</h3>${data.body.length ? '' : '<div class="box">Belum ada catatan ukuran badan.</div>'}
     ${BODY.map(([k, name, unit]) => {
       const list = data.body.filter(x => x[k] != null);
       if (!list.length) return '';
@@ -27,19 +28,20 @@ function bodyResults() {
       return `<div class="panel"><div class="head"><span>${name}</span><span class="accent">${L.dec(now)} ${unit}</span></div>${trend(list, k)}
         <p class="muted">${list.length > 1 ? `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${L.dec(Math.abs(diff))} ${unit} sejak ${nice(list[0].date)}` : `Catatan pertama, ${nice(list[0].date)}`}</p></div>`;
     }).join('')}
-    ${btn('newBody', '+ Catat berat / lingkar perut', 'wide')}
+    ${btn('newBody', '+ Catat ukuran badan', 'wide')}
     ${data.body.length ? `<details><summary>Riwayat badan</summary>${data.body.slice().reverse().map(x => `<div class="panel"><div class="head"><span>${nice(x.date)}</span><span>${BODY.filter(([k]) => x[k] != null).map(([k, , u]) => `${L.dec(x[k])} ${u}`).join(' · ')}</span></div>${btn('delBody', 'Hapus', 'danger', esc(x.id))}</div>`).join('')}</details>` : ''}`;
 }
 const BODY_DO = {
   newBody: () => { bodyDraft = newBody(); DO.tab('body'); },
   saveBody: () => {
-    const d = bodyDraft, kg = commaNum(d.kg), waist = commaNum(d.waist);
+    const d = bodyDraft, kg = commaNum(d.kg), waist = commaNum(d.waist), reach = commaNum(d.reach);
     if (!d.date || d.date > L.dateKey()) { toast('Tanggalnya belum benar'); return; }
-    if (kg == null && waist == null) { toast('Isi berat atau lingkar perut dulu'); return; }
+    if (kg == null && waist == null && reach == null) { toast('Isi minimal satu ukuran dulu'); return; }
     if (kg != null && !(kg >= 30 && kg <= 250)) { toast('Periksa lagi angka beratnya'); return; }
     if (waist != null && !(waist >= 40 && waist <= 200)) { toast('Periksa lagi angka lingkar perutnya'); return; }
+    if (reach != null && !(reach >= 0 && reach <= 80)) { toast('Periksa lagi jarak jarinya'); return; }
     const before = data.body, same = before.find(x => x.date === d.date) || {}; // satu catatan per tanggal
-    data.body = before.filter(x => x !== same).concat({ id: same.id || String(Date.now()), date: d.date, kg: kg ?? same.kg ?? null, waist: waist ?? same.waist ?? null }).sort(L.byDate);
+    data.body = before.filter(x => x !== same).concat({ id: same.id || String(Date.now()), date: d.date, kg: kg ?? same.kg ?? null, waist: waist ?? same.waist ?? null, reach: reach ?? same.reach ?? null }).sort(L.byDate);
     if (!save()) { data.body = before; return; }
     bodyDraft = null; DO.tab('results'); toast('Tersimpan');
   },

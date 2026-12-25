@@ -222,6 +222,7 @@ document.addEventListener('change', async e => {
 });
 if (!cur) { draft = read(DRAFT); if (draft) { draft.photo = null; tab = 'meal'; } } // lanjutkan isian yang belum disimpan
 render();
+store('readonly', s => s.getAll()).then(list => { meals = list; if (!cur && ['meals', 'results'].includes(tab)) render(); }).catch(() => toast('Penyimpanan makanan tidak tersedia'));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const had = navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !cur) location.reload(); }); // pakai versi baru, kecuali sedang latihan

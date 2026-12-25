@@ -26,9 +26,10 @@ function home() {
       ${note ? `<div class="box warn">${note}</div>` : ''}
       <h3 class="lbl">Pilih sesi</h3><div class="cards">${['A', 'B'].map(t => card('type', t, `Sesi ${t}${t === next ? ' · giliran' : ''}`, INFO[t][1], t === type)).join('')}</div>
       <div class="cards one">${card('type', 'F', '🧘 Kelenturan', INFO.F[1], type === 'F')}</div>
-      <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', type === 'F' ? '± 25 menit' : '25-30 menit', 'Lengkap', !short)}${card('short', '1', type === 'F' ? '± 8 menit' : '5 menit', 'Saat lelah', short)}</div>
+      <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', type === 'F' ? '30-35 menit' : '25-30 menit', 'Lengkap', !short)}${card('short', '1', type === 'F' ? '± 8 menit' : '5 menit', 'Saat lelah', short)}</div>
       ${btn('start', `Mulai ${sesi(type)} →`, 'pri big')}</section>
     ${ups.map(k => `<div class="box focus"><b>${T[k].name}: siap naik tahap</b>Naik kalau semua set rapi dan bahu tidak nyeri.${btn('up', 'Naik tahap', 'sel wide', k)}</div>`).join('')}
+    ${type === 'F' ? flexBox() : ''}
     ${cardioHome()}
     <h3>📋 Isi latihan</h3><p class="muted">Tekan gerakan untuk melihat caranya.</p>
     <div class="opts">${steps.map((s, i) => {
@@ -36,6 +37,13 @@ function home() {
       return `<div class="opt ${on ? 'on' : ''}"><button data-do="open" data-k="${i}" aria-expanded="${on}"><span class="num">${i + 1}</span><span class="nm">${s.name}<small>${amount}</small></span><span class="chev">${on ? '−' : '+'}</span></button>
         ${on ? `<div class="more">${s.items ? `<ul>${s.items.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>${s.how}</p>`}${s.key ? btn('solo', 'Latihan ini saja', 'wide', s.key) : ''}</div>` : ''}</div>`;
     }).join('')}</div>`;
+}
+const mnt = n => L.dec(Math.round(n * 10) / 10);
+function flexBox() { // menit per otot minggu ini, garis penuh = 10 menit
+  const w = L.flexWeek(data.logs, L.dateKey()), ok = w.filter(x => x.min >= L.FLEX.enough).length;
+  return `<h3>🧘 Kelenturan minggu ini</h3><p class="muted">${ok} dari ${w.length} otot sudah cukup. Patokan per otot: ${L.FLEX.enough} menit cukup, ${L.FLEX.max} menit maksimal.</p>
+    <div class="panel">${w.map(x => `<div class="flexrow"><div><span>${x.name}${x.sides ? ' <small>per kaki</small>' : ''}</span><b class="${x.min >= L.FLEX.enough ? 'accent' : ''}">${x.min >= L.FLEX.max ? '★ ' : x.min >= L.FLEX.enough ? '✓ ' : ''}${mnt(x.min)} mnt</b></div>
+      <div class="prog half"><i style="width:${Math.min(1, x.min / L.FLEX.max) * 100}%"></i></div></div>`).join('')}</div>`;
 }
 function results() {
   const t = L.totals(data.logs);
@@ -61,6 +69,7 @@ function results() {
     <h3>💪 Kemampuan maksimal</h3><table>${max}</table>${btn('tab', 'Catat tes maksimal', 'wide', 'test')}
     <p class="muted">Tes ulang setiap 4 minggu. Titik awal: 20 Desember 2026.</p>
     <h3>📈 Set terbaik tiap sesi</h3>${charts || '<div class="box">Grafik muncul setelah latihan pertamamu tersimpan.</div>'}
+    ${flexBox()}
     ${bodyResults()}
     ${cardioResults()}
     <h3>🗓️ Riwayat latihan</h3>${history || '<div class="box">Belum ada latihan.</div>'}
@@ -81,6 +90,7 @@ function guide() {
     <ol class="steps"><li><b>2-3 sesi per minggu</b>, bergantian A dan B, tanpa hari tetap.</li><li><b>Jeda minimal 1 hari.</b> Kalau terlewat, lanjutkan saja urutannya.</li>
     <li><b>Berhenti saat posisi mulai rusak</b>, meskipun target belum tercapai.</li><li><b>Sisakan 1-2 rep</b> di pull up dan push up.</li></ol>
     <div class="box tip"><b>Kelenturan</b>3-4x seminggu di hari istirahat, setelah lari, atau sebelum tidur. Jangan tepat sebelum Sesi A atau B. Bunyi 1x di 30 detik, 2x di 45 detik lalu berhenti sendiri.</div>
+    <div class="box"><b>Dasar patokan 5-10 menit</b>Dihitung per kelompok otot per minggu, bukan total seluruh badan. Gabungan 188 penelitian menemukan manfaatnya maksimal di sekitar 10 menit (<a href="https://doi.org/10.1007/s40279-024-02143-9" target="_blank" rel="noopener">Ingram dkk., 2025</a>). Tinjauan lain menyarankan minimal 5 menit (<a href="https://pubmed.ncbi.nlm.nih.gov/29506306/" target="_blank" rel="noopener">Thomas dkk., 2018</a>).</div>
     <div class="box tip"><b>Lelah atau kurang tidur?</b>Pilih durasi 5 menit. Kalau sangat lelah atau sakit, istirahat saja.</div>
     <div class="box focus"><b>Hanya sempat satu gerakan?</b>Tekan gerakannya di halaman Latihan, lalu pilih Latihan ini saja. Giliran A dan B tidak berubah.</div>
     <div class="box bad"><b>Hentikan latihan kalau ada</b>nyeri tajam, nyeri di dalam sendi, kesemutan, lengan melemah, atau bahu terasa mau lepas. Periksakan kalau menetap atau berulang.</div>
@@ -101,7 +111,7 @@ function work() {
   if (!s) return `${top}<span class="tag">Selesai</span><h2>Kerja bagus!</h2><p class="lead">Catat kondisimu sebentar.</p>
     <h3 class="lbl">Tidur semalam</h3>${choice('sleep', SLEEP)}
     <h3 class="lbl">Kondisi bahu sekarang</h3>${choice('shoulder', SHOULDER).replace('three', '')}
-    <label for="note">Catatan (boleh kosong)</label><textarea id="note" rows="2" maxlength="300"${cur.type === 'F' ? ' placeholder="Jarak jari tangan ke ujung kaki: kurang ... cm"' : ''}></textarea>
+    <label for="note">Catatan (boleh kosong)</label><textarea id="note" rows="2" maxlength="300"${cur.type === 'F' ? ' placeholder="Bagian yang paling kaku hari ini"' : ''}></textarea>
     ${btn('finish', 'Simpan latihan', 'pri big')}${btn('drop', 'Buang latihan ini', 'danger wide')}`;
 
   const foot = `<div class="row foot">${btn('next', 'Lewati')}${btn('end', armed === 'end' ? 'Tekan lagi' : 'Akhiri')}</div>`;

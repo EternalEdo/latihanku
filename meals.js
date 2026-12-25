@@ -151,4 +151,3 @@ document.addEventListener('change', async e => {
     d.photo = photo; if (draft === d) render();
   } catch { toast('Foto tidak bisa dibuka'); }
 });
-store('readonly', s => s.getAll()).then(list => { meals = list; if (!cur && tab === 'meals') render(); }).catch(() => toast('Penyimpanan makanan tidak tersedia'));
