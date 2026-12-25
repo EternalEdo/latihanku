@@ -22,16 +22,21 @@ const Logic = (() => {
       { name: 'Push up', how: 'Badan lurus, dada turun dekat lantai. Sisakan 1-2 rep.', sets: 3, lo, hi, goal: hi, rest: 90 })) },
     pike: { name: 'Pike push up', unit: 'rep', strength: true, stages: [[2, 3], [3, 3], [3, 5]].map(([sets, r]) => (
       { name: 'Pike push up', how: 'Pinggul tinggi, kepala turun ke depan tangan. Jangan sampai maksimal.', sets, lo: r, hi: r, goal: r, rest: 90 })) },
+    // sides: set berganti kiri dan kanan, jadi 4 set = 2 per kaki
+    split: { name: 'Split squat', unit: 'rep', strength: true, stages: [[4, 8], [4, 10], [6, 10]].map(([sets, r]) => (
+      { name: 'Split squat', how: 'Satu kaki di depan, satu di belakang. Turun lurus sampai lutut belakang hampir menyentuh lantai, dorong dengan tumit depan. Boleh pegang dinding.', sets, lo: r, hi: r, goal: r, rest: 45, sides: true })) },
+    bridge: { name: 'Glute bridge satu kaki', unit: 'rep', strength: true, stages: [[4, 10], [4, 12], [6, 12]].map(([sets, r]) => (
+      { name: 'Glute bridge satu kaki', how: 'Berbaring, satu telapak menapak, kaki lain lurus. Angkat pinggul dengan bokong, tahan 1 detik. Kalau pinggang terasa menekan, pakai dua kaki.', sets, lo: r, hi: r, goal: r, rest: 30, sides: true })) },
     hollow: { name: 'Hollow hold', unit: 'detik', fixed: true, stages: [
       { name: 'Hollow body hold', how: 'Punggung bawah menempel lantai. Boleh tekuk lutut.', sets: 2, lo: 15, hi: 20, goal: null, rest: 45 } ] },
     legs: { name: 'Angkat kaki duduk', unit: 'rep', fixed: true, strength: true, stages: [
-      { name: 'Angkat kaki lurus sambil duduk', how: 'Duduk tegak, tangan di samping paha, angkat kaki pelan.', sets: 3, lo: 8, hi: 8, goal: null, rest: 45 } ] },
+      { name: 'Angkat kaki lurus sambil duduk', how: 'Duduk tegak, tangan di samping paha, angkat kaki pelan, tahan 1-2 detik di atas.', sets: 3, lo: 8, hi: 8, goal: null, rest: 45 } ] },
   };
   const WARM = {
     A: ['Putar bahu dan pergelangan 1 menit', 'Gantung aktif 20 detik', 'Scapular pull 8x'],
     B: ['Pergelangan tangan 1-2 menit', 'Putar bahu 1 menit', 'Scapular push up 8x'],
   };
-  const ORDER = { A: ['lsit', 'pull', 'lever', 'row', 'hollow'], B: ['handstand', 'pike', 'push', 'legs'] };
+  const ORDER = { A: ['lsit', 'pull', 'lever', 'row', 'hollow'], B: ['handstand', 'pike', 'push', 'legs', 'split', 'bridge'] };
   const MINI = { A: ['lsit', 'pull'], B: ['handstand', 'push'] };
   const STRETCH = {
     A: { kind: 'stretch', name: 'Peregangan hamstring', how: 'Duduk, condong ke depan dari pinggul. Tarikan ringan, jangan sampai nyeri.', secs: 120 },

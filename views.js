@@ -1,11 +1,11 @@
 // Semua tampilan. Memakai data, cur, pick, dan lainnya dari app.js saat dipanggil.
 const TABS = [['home', '🏋️', 'Latihan'], ['meals', '🍱', 'Makan'], ['results', '📊', 'Hasil'], ['stages', '🎯', 'Tahap']];
-const INFO = { A: ['L-sit dan tarik', 'L-sit, pull up, front lever, row'], B: ['Handstand dan dorong', 'Handstand, pike, push up'] };
+const INFO = { A: ['L-sit dan tarik', 'L-sit, pull up, front lever, row'], B: ['Handstand dan dorong', 'Handstand, push up, kaki'] };
 const SLEEP = [[4, '4 jam'], [5, '5 jam'], [6, '6 jam'], [7, '7 jam'], [8, '8 jam'], [9, '9+ jam']];
 const SHOULDER = [[0, 'Tidak pegal'], [2, 'Sedikit pegal'], [5, 'Pegal sekali'], [8, 'Nyeri']];
 
 const range = s => (s.lo === s.hi ? s.lo : `${s.lo}-${s.hi}`);
-const target = (s, unit) => `${s.sets} x ${range(s)} ${unit}`;
+const target = (s, unit) => (s.sides ? `${s.sets / 2} x ${range(s)} ${unit} per kaki` : `${s.sets} x ${range(s)} ${unit}`);
 const btn = (act, text, cls = '', k = '') => `<button class="btn ${cls}" data-do="${act}"${k !== '' ? ` data-k="${k}"` : ''}>${text}</button>`;
 const card = (act, k, small, text, on) => `<button class="pick" data-do="${act}" data-k="${k}" aria-pressed="${on}"><b>${small}</b>${text}</button>`;
 const stepper = (value, sm) => `<div class="step ${sm ? 'sm' : ''}"><button class="btn" data-do="minus" aria-label="Kurangi">&minus;</button><b id="val">${value}</b><button class="btn" data-do="plus" aria-label="Tambah">+</button></div>`;
@@ -23,7 +23,7 @@ function home() {
       <p class="muted">${week} dari 2-3 sesi minggu ini</p>
       ${note ? `<div class="box warn">${note}</div>` : ''}
       <h3 class="lbl">Pilih sesi</h3><div class="cards">${['A', 'B'].map(t => card('type', t, `Sesi ${t}${t === next ? ' · giliran' : ''}`, INFO[t][1], t === type)).join('')}</div>
-      <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', type === 'A' ? '25-30 menit' : '20-25 menit', 'Lengkap', !short)}${card('short', '1', '5 menit', 'Saat lelah', short)}</div>
+      <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', '25-30 menit', 'Lengkap', !short)}${card('short', '1', '5 menit', 'Saat lelah', short)}</div>
       ${btn('start', `Mulai Sesi ${type} →`, 'pri big')}</section>
     ${ups.map(k => `<div class="box focus"><b>${T[k].name}: siap naik tahap</b>Naik kalau semua set rapi dan bahu tidak nyeri.${btn('up', 'Naik tahap', 'sel wide', k)}</div>`).join('')}
     ${cardioHome()}
@@ -69,7 +69,7 @@ function stagesPage() {
     const i = L.stageOf(data.stages, k), all = T[k].stages, s = all[i];
     return `<div class="panel"><div class="head"><span>${T[k].name}</span><span class="accent">${i + 1} dari ${all.length}</span></div>
       <ol class="path">${all.map((x, n) => `<li class="${n < i ? 'past' : n === i ? 'now' : ''}">${T[k].strength ? target(x, T[k].unit) : x.name}</li>`).join('')}</ol>
-      <p class="muted">${s.goal && i < all.length - 1 ? `Syarat naik: ${s.sets} x ${s.goal} ${T[k].unit}` : 'Tahap terakhir di rencana ini'}</p>
+      <p class="muted">${s.goal && i < all.length - 1 ? `Syarat naik: ${target({ ...s, lo: s.goal, hi: s.goal }, T[k].unit)}` : 'Tahap terakhir di rencana ini'}</p>
       <div class="row"><button class="btn" data-do="down" data-k="${k}" ${i ? '' : 'disabled'}>← Turun</button><button class="btn pri" data-do="up" data-k="${k}" ${i < all.length - 1 ? '' : 'disabled'}>Naik →</button></div></div>`;
   }).join('');
 }
