@@ -63,6 +63,11 @@ function enter() {
   if (s && s.kind === 'reps') cur.val = s.lo;
   keep(); render(); scrollTo(0, 0);
 }
+// Peregangan berikutnya mulai sendiri, supaya tidak perlu menekan tombol tiap set.
+function autoNext() {
+  const s = cur.steps[cur.i];
+  return !!(s && s.key && cur.last && T[s.key].flex && T[cur.last.key].flex);
+}
 function nextStep() { cur.i++; cur.set = 0; enter(); }
 function record(v) {
   const s = cur.steps[cur.i], list = cur.res[s.key] = cur.res[s.key] || [];
@@ -96,7 +101,11 @@ function tick() {
     el.textContent = sec;
   } else if (cur.phase === 'rest') {
     const left = Math.ceil((cur.until - now) / 1000);
-    if (left <= 0) { beep(2, 988, 0.25); enter(); return; }
+    if (left <= 0) {
+      beep(2, 988, 0.25);
+      if (autoNext() && now - cur.until < 5000) DO.hold(); else enter(); // jangan mulai sendiri kalau halaman lama tertutup
+      return;
+    }
     el.textContent = left;
   }
 }
@@ -138,6 +147,7 @@ const DO = {
   ...CARDIO_DO,
   ...FOOD_DO,
   ...BODY_DO,
+  ...HIST_DO,
   tab: k => { tab = k; armed = null; open = null; render(); scrollTo(0, 0); },
   start: () => begin(),
   solo: k => begin(k),
@@ -181,7 +191,7 @@ const DO = {
     data.logs.push({ id: String(Date.now()), date: L.dateKey(), type: cur.type, mini: cur.mini, solo: !!cur.solo, stages: cur.stages, sets: cur.res,
       sleep: fin.sleep ?? null, shoulder: fin.shoulder ?? null, note: document.getElementById('note').value.trim() });
     if (!save()) { data.logs.pop(); return; }
-    pick = null; short = false; tab = 'results'; closeSession(); toast('Latihan tersimpan');
+    view = cur.type === 'F' ? 'lentur' : 'latihan'; pick = null; short = false; tab = 'results'; closeSession(); toast('Latihan tersimpan');
   },
   up: k => setStage(k, 1),
   down: k => setStage(k, -1),
@@ -198,6 +208,7 @@ const DO = {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(backupData())], { type: 'application/json' }));
     a.download = `latihanku-${L.dateKey()}.json`; a.click();
+    put(BACKUP, L.dateKey()); render(); toast('Cadangan disimpan ke folder Unduhan');
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   },
   restore: () => document.getElementById('file').click(),
@@ -222,7 +233,8 @@ document.addEventListener('change', async e => {
 });
 if (!cur) { draft = read(DRAFT); if (draft) { draft.photo = null; tab = 'meal'; } } // lanjutkan isian yang belum disimpan
 render();
-store('readonly', s => s.getAll()).then(list => { meals = list; if (!cur && ['meals', 'results'].includes(tab)) render(); }).catch(() => toast('Penyimpanan makanan tidak tersedia'));
+store('readonly', s => s.getAll()).then(list => { meals = list; if (!cur && tab !== 'meal') render(); }).catch(() => toast('Penyimpanan makanan tidak tersedia'));
+if (data.logs.length && navigator.storage && navigator.storage.persist) navigator.storage.persist(); // minta browser tidak membuang data
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const had = navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !cur) location.reload(); }); // pakai versi baru, kecuali sedang latihan

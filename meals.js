@@ -33,22 +33,21 @@ function newDraft(from) {
     items: from ? from.items.map(i => ({ ...i })) : [{ name: '', qty: '', unit: 'gram' }], note: from ? from.note : '', photo: null, sent: false };
 }
 
-function mealsPage() {
-  const gz = list => { const t = sumGizi(list); return `${Math.round(t.prot)} g protein · ${kcalText(t.kcal)} kkal`; };
-  const unsent = meals.filter(m => !m.sent).length, days = [...new Set(meals.map(m => m.date))].sort().reverse();
-  const today = meals.filter(m => m.date === L.dateKey());
+const mealCard = m => `<div class="panel">
+  <div class="head"><span>${slotName(m.slot)} <span class="muted">${esc(m.time)}</span></span>${m.sent ? '<span class="tag">Terkirim</span>' : ''}</div>
+  ${m.photo ? `<img class="food" src="${photoURL(m)}" alt="Foto ${esc(m.items[0].name)}">` : ''}
+  ${m.items.map(i => `<p>${esc(i.name)} <b>${esc(amount(i))}</b>${itemGizi(i) ? `<small class="gzi">± ${giziText(itemGizi(i))}</small>` : ''}</p>`).join('')}${m.note ? `<p class="muted">${esc(m.note)}</p>` : ''}
+  <div class="row">${btn('again', 'Ulangi', '', m.id)}${btn('delMeal', armed === m.id ? 'Tekan lagi' : 'Hapus', 'danger', m.id)}</div></div>`;
+function mealsPage() { // hanya hari ini, hari lain ada di Hasil > Riwayat
+  const unsent = meals.filter(m => !m.sent).length, today = meals.filter(m => m.date === L.dateKey()).sort((a, b) => a.id - b.id);
   return `<section class="hero"><span class="tag">Hari ini</span><h2>${today.length ? `${today.length} makanan tercatat` : 'Makan apa hari ini?'}</h2>${dailyBox(today)}</section>
     <div class="cards menu"><button class="pick" data-do="newMeal"><span>📷</span><strong>Foto makanan</strong><small>Catat yang dimakan</small></button>
       <button class="pick" data-do="tab" data-k="recipes"><span>🍳</span><strong>Resep</strong><small>Masak atau beli jadi</small></button></div>
-      ${unsent ? btn('send', `Kirim ke laptop (${unsent} belum dikirim)`, 'wide sel') : meals.length ? '<p class="muted" style="margin:14px 0 0">✓ Semua sudah dikirim.</p>' : ''}
-    ${days.length ? '' : '<div class="box tip"><b>Cara pakai</b>Foto makananmu, isi nama dan gramnya. Malamnya tekan Kirim ke laptop sekali saja, lalu minta Claude mengeceknya.</div>'}
-    ${days.map(d => `<h3>${nice(d)}</h3><p class="muted">${gz(meals.filter(m => m.date === d))}</p>${meals.filter(m => m.date === d).sort((a, b) => a.id - b.id).map(m => `<div class="panel">
-      <div class="head"><span>${slotName(m.slot)} <span class="muted">${esc(m.time)}</span></span>${m.sent ? '<span class="tag">Terkirim</span>' : ''}</div>
-      ${m.photo ? `<img class="food" src="${photoURL(m)}" alt="Foto ${esc(m.items[0].name)}">` : ''}
-      <p>${m.items.map(i => `${esc(i.name)} <b>${esc(amount(i))}</b>${itemGizi(i) ? `<small class="gzi">± ${giziText(itemGizi(i))}</small>` : ''}`).join('<br>')}</p>${m.note ? `<p class="muted">${esc(m.note)}</p>` : ''}
-      <div class="row">${btn('again', 'Makan ini lagi', '', m.id)}${btn('delMeal', armed === m.id ? 'Tekan lagi' : 'Hapus', 'danger', m.id)}</div></div>`).join('')}
-      ${btn('sendDay', 'Kirim ulang hari ini'.replace('hari ini', nice(d)), 'wide', d)}`).join('')}
-    ${meals.some(m => m.sent) ? `<h3>🧹 Ruang penyimpanan</h3>${btn('cleanSent', armed === 'cleanSent' ? 'Tekan lagi untuk menghapus' : 'Hapus semua yang sudah dikirim', 'danger wide')}` : ''}`;
+    ${btn('mealHist', '🗓️ Riwayat makan', 'wide')}
+    ${unsent ? btn('send', `Kirim ke laptop (${unsent} belum dikirim)`, 'wide sel') : ''}
+    ${today.length ? `<h3>Hari ini</h3>${today.map(mealCard).join('')}` : ''}
+    ${meals.length ? '' : '<div class="box tip"><b>Cara pakai</b>Foto makananmu, isi nama dan gramnya. Malamnya tekan Kirim ke laptop sekali saja, lalu minta Claude mengeceknya.</div>'}
+    ${meals.some(m => m.sent && m.photo) ? `<h3>🧹 Ruang penyimpanan</h3><p class="muted">Hanya fotonya yang dihapus. Catatan makannya tetap ada di riwayat.</p>${btn('cleanSent', armed === 'cleanSent' ? 'Tekan lagi untuk menghapus' : 'Hapus foto yang sudah dikirim', 'danger wide')}` : ''}`;
 }
 function mealForm() {
   if (!draft) draft = newDraft();
@@ -134,7 +133,13 @@ const MEAL_DO = {
   delMeal: k => { if (arm(k)) removeMeals([k]); },
   send: () => sendMeals(meals.filter(m => !m.sent)),
   sendDay: d => sendMeals(meals.filter(m => m.date === d)),
-  cleanSent: () => { if (arm('cleanSent')) removeMeals(meals.filter(m => m.sent).map(m => m.id)); },
+  cleanSent: async () => { // foto saja, catatannya tetap
+    if (!arm('cleanSent')) return;
+    const done = meals.filter(m => m.sent && m.photo).map(m => ({ ...m, photo: null }));
+    try { await store('readwrite', s => { done.forEach(m => s.put(m)); }); } catch { toast('Foto gagal dihapus'); return; }
+    done.forEach(m => { if (urls.has(m.id)) { URL.revokeObjectURL(urls.get(m.id)); urls.delete(m.id); } });
+    meals = meals.map(m => done.find(x => x.id === m.id) || m); render(); toast('Foto dihapus, catatan tetap ada');
+  },
 };
 document.addEventListener('input', e => {
   if (!draft) return;

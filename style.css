@@ -183,3 +183,14 @@ summary{padding:14px 0;font-weight:600;cursor:pointer}
 .prog.half{position:relative;margin:6px 0 4px}
 .prog.half::after{content:"";position:absolute;left:50%;top:0;width:2px;height:100%;background:var(--muted)}
 a{color:var(--accent)}
+
+/* Hasil dan riwayat */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px}
+.seg .pick{min-height:48px;padding:6px 2px;text-align:center;font-size:15px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .panel{margin:0;padding:12px}
+.mini{font-size:15px;line-height:1.3;margin-bottom:6px}
+.mini span,.mini b{display:block}
+.uprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:600}
+.more .panel{background:var(--panel2)}
+.btn.small.sel{background:var(--focus)}

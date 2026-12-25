@@ -43,7 +43,7 @@ const BODY_DO = {
     const before = data.body, same = before.find(x => x.date === d.date) || {}; // satu catatan per tanggal
     data.body = before.filter(x => x !== same).concat({ id: same.id || String(Date.now()), date: d.date, kg: kg ?? same.kg ?? null, waist: waist ?? same.waist ?? null, reach: reach ?? same.reach ?? null }).sort(L.byDate);
     if (!save()) { data.body = before; return; }
-    bodyDraft = null; DO.tab('results'); toast('Tersimpan');
+    bodyDraft = null; view = 'badan'; DO.tab('results'); toast('Tersimpan');
   },
   delBody: k => { // tanpa render di tekanan pertama, supaya riwayat tetap terbuka
     if (armed === k) { armed = null; data.body = data.body.filter(x => x.id !== k); save(); render(); return; }

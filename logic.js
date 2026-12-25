@@ -121,6 +121,16 @@ const Logic = (() => {
     const n = dayNum(today), monday = n - ((n + 3) % 7), w = cardio.filter(c => dayNum(c.date) >= monday && dayNum(c.date) <= n);
     return { count: w.length, min: w.reduce((a, c) => a + c.min, 0), km: w.reduce((a, c) => a + (c.km || 0), 0) };
   }
+  const apart = (a, b) => dayNum(b) - dayNum(a);
+  function best(data, key) { // tes terakhir atau titik awal, dikalahkan oleh set latihan yang lebih baik sesudahnya
+    const test = data.tests.filter(t => t.max[key] != null).pop();
+    let b = test ? { value: test.max[key], from: 'test', date: test.date } : BASE[key] != null ? { value: BASE[key], from: 'base', date: null } : null;
+    for (const l of data.logs) if ((l.sets[key] || []).length && (!test || l.date >= test.date) && (TRACKS[key].strength || stageOf(l.stages, key) === 0)) {
+      const v = Math.max(...l.sets[key]);
+      if (!b || v > b.value) b = { value: v, from: 'log', date: l.date };
+    }
+    return b;
+  }
   function report(data, today) {
     const t = totals(data.logs), out = [`HASIL LATIHAN (${today})`];
     out.push(`Titik awal ${BASE.date}: push up ${BASE.push}, pull up ${BASE.pull}, pike push up ${BASE.pike}`);
@@ -164,6 +174,6 @@ const Logic = (() => {
     const body = (Array.isArray(d.body) ? d.body : []).filter(b => b && date(b.date) && (num(b.kg) || num(b.waist) || num(b.reach))).map(b => ({ id: String(b.id), date: b.date, kg: num(b.kg) ? b.kg : null, waist: num(b.waist) ? b.waist : null, reach: num(b.reach) ? b.reach : null }));
     return { logs, tests, cardio, body, stages: pick(d.stages) };
   }
-  return { TRACKS, BASE, build, nextType, daysSince, weekCount, flexWeek, FLEX, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
+  return { TRACKS, BASE, build, nextType, daysSince, weekCount, apart, best, flexWeek, FLEX, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

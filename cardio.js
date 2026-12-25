@@ -25,11 +25,11 @@ function cardioResults() {
   const w = L.cardioWeek(data.cardio, L.dateKey()), sum = k => data.cardio.reduce((a, c) => a + (c[k] || 0), 0);
   return `<h3>🏃 Kardio</h3>${data.cardio.length ? `<div class="stats"><div><b>${data.cardio.length}</b>kali</div><div><b>${L.dec(sum('min'))}</b>menit</div><div><b>${L.dec(sum('km'))}</b>km</div></div>
       <p class="muted">Minggu ini ${L.dec(w.min)} menit${w.km ? `, ${L.dec(w.km)} km` : ''}.</p>` : '<div class="box">Belum ada kardio.</div>'}
-    ${data.cardio.slice().reverse().map(c => `<div class="panel"><div class="head"><span>${nice(c.date)}</span><span class="tag f">${cardioIcon(c.kind)} ${esc(c.kind)}</span></div>
-      <p><b>${L.dec(c.min)} menit</b>${c.km ? ` · <b>${L.dist(c)}</b> · ${L.pace(c)}` : ''}</p>${c.note ? `<p class="muted">${esc(c.note)}</p>` : ''}
-      ${btn('delCardio', armed === c.id ? 'Tekan lagi untuk menghapus' : 'Hapus', 'danger', esc(c.id))}</div>`).join('')}
     ${btn('newCardio', '+ Catat kardio', 'wide')}`;
 }
+const cardioCard = c => `<div class="panel"><div class="head"><span class="tag f">${cardioIcon(c.kind)} ${esc(c.kind)}</span></div>
+  <p><b>${L.dec(c.min)} menit</b>${c.km ? ` · <b>${L.dist(c)}</b> · ${L.pace(c)}` : ''}</p>${c.note ? `<p class="muted">${esc(c.note)}</p>` : ''}
+  ${btn('delCardio', armed === c.id ? 'Tekan lagi untuk menghapus' : 'Hapus', 'danger', esc(c.id))}</div>`;
 const CARDIO_DO = {
   newCardio: () => { cardioDraft = cardioDraft || newCardio(); DO.tab('cardio'); },
   cancelCardio: () => { cardioDraft = null; DO.tab('home'); },
@@ -44,7 +44,7 @@ const CARDIO_DO = {
     const before = data.cardio;
     data.cardio = before.concat({ id: String(Date.now()), date: d.date, kind, min, km, note: d.note.trim() }).sort(L.byDate);
     if (!save()) { data.cardio = before; return; }
-    cardioDraft = null; DO.tab('results'); toast('Kardio tersimpan');
+    cardioDraft = null; view = 'riwayat'; hist = 'kardio'; histDay = data.cardio.find(c => !before.includes(c)).date; DO.tab('results'); toast('Kardio tersimpan');
   },
   delCardio: k => { if (arm(k)) { data.cardio = data.cardio.filter(c => c.id !== k); save(); render(); } },
 };

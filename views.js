@@ -28,7 +28,8 @@ function home() {
       <div class="cards one">${card('type', 'F', '🧘 Kelenturan', INFO.F[1], type === 'F')}</div>
       <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', type === 'F' ? '30-35 menit' : '25-30 menit', 'Lengkap', !short)}${card('short', '1', type === 'F' ? '± 8 menit' : '5 menit', 'Saat lelah', short)}</div>
       ${btn('start', `Mulai ${sesi(type)} →`, 'pri big')}</section>
-    ${ups.map(k => `<div class="box focus"><b>${T[k].name}: siap naik tahap</b>Naik kalau semua set rapi dan bahu tidak nyeri.${btn('up', 'Naik tahap', 'sel wide', k)}</div>`).join('')}
+    ${upsBox(ups)}
+    ${backupNote()}
     ${type === 'F' ? flexBox() : ''}
     ${cardioHome()}
     <h3>📋 Isi latihan</h3><p class="muted">Tekan gerakan untuk melihat caranya.</p>
@@ -44,37 +45,6 @@ function flexBox() { // menit per otot minggu ini, garis penuh = 10 menit
   return `<h3>🧘 Kelenturan minggu ini</h3><p class="muted">${ok} dari ${w.length} otot sudah cukup. Patokan per otot: ${L.FLEX.enough} menit cukup, ${L.FLEX.max} menit maksimal.</p>
     <div class="panel">${w.map(x => `<div class="flexrow"><div><span>${x.name}${x.sides ? ' <small>per kaki</small>' : ''}</span><b class="${x.min >= L.FLEX.enough ? 'accent' : ''}">${x.min >= L.FLEX.max ? '★ ' : x.min >= L.FLEX.enough ? '✓ ' : ''}${mnt(x.min)} mnt</b></div>
       <div class="prog half"><i style="width:${Math.min(1, x.min / L.FLEX.max) * 100}%"></i></div></div>`).join('')}</div>`;
-}
-function results() {
-  const t = L.totals(data.logs);
-  const max = TESTS.map(k => {
-    const a = L.BASE[k], test = data.tests.filter(x => x.max[k] != null).pop(), b = test ? test.max[k] : null;
-    const now = b != null ? b : a, diff = a != null && b != null && b !== a ? ` <span class="${b > a ? 'good' : 'bad'}">${b > a ? '+' : ''}${b - a}</span>` : '';
-    return `<tr><td>${T[k].name}</td><td><b>${now != null ? `${now} ${T[k].unit}` : 'belum dites'}</b>${diff}</td></tr>`;
-  }).join('');
-  const charts = Object.keys(T).filter(k => !T[k].flex).map(k => {
-    const s = L.series(data.logs, k, data.stages).slice(-10);
-    if (!s.length) return '';
-    const top = Math.max(...s.map(x => x.best), 1);
-    return `<div class="panel"><div class="head"><span>${T[k].strength ? T[k].name : T[k].stages[L.stageOf(data.stages, k)].name}</span><span class="accent">${s[s.length - 1].best} ${T[k].unit}</span></div>
-      <div class="bars">${s.map(x => `<div title="${nice(x.date)}">${x.best}<i style="height:${x.best / top * 75}%"></i></div>`).join('')}</div></div>`;
-  }).join('');
-  const history = data.logs.slice().reverse().map(l => `<div class="panel"><div class="head"><span>${nice(l.date)}</span><span class="tag ${l.solo ? 'f' : ''}">${l.solo ? 'Satu gerakan' : `${sesi(l.type)}${l.mini ? (l.type === 'F' ? ' · singkat' : ' · 5 menit') : ''}`}</span></div>
-      <p>${Object.keys(l.sets).filter(k => l.sets[k].length).map(k => `${T[k].name} <b>${l.sets[k].join(' / ')}</b>`).join('<br>')}</p>
-      <p class="muted">${[l.sleep != null ? `Tidur ${l.sleep} jam` : '', l.shoulder != null ? `bahu ${l.shoulder}/10` : '', esc(l.note)].filter(Boolean).join(', ')}</p>
-      ${btn('del', armed === l.id ? 'Tekan lagi untuk menghapus' : 'Hapus', 'danger', esc(l.id))}</div>`).join('');
-  return `<section class="hero"><span class="tag">Total</span><h2>Perkembanganmu</h2>
-      <div class="stats"><div><b>${t.sessions}</b>sesi</div><div><b>${t.reps}</b>rep</div><div><b>${t.secs}</b>detik</div></div>
-      ${btn('copy', 'Salin hasil untuk Claude', 'pri big')}${navigator.share ? btn('share', 'Bagikan lewat WhatsApp', 'wide') : ''}</section>
-    <h3>💪 Kemampuan maksimal</h3><table>${max}</table>${btn('tab', 'Catat tes maksimal', 'wide', 'test')}
-    <p class="muted">Tes ulang setiap 4 minggu. Titik awal: 20 Desember 2026.</p>
-    <h3>📈 Set terbaik tiap sesi</h3>${charts || '<div class="box">Grafik muncul setelah latihan pertamamu tersimpan.</div>'}
-    ${flexBox()}
-    ${bodyResults()}
-    ${cardioResults()}
-    <h3>🗓️ Riwayat latihan</h3>${history || '<div class="box">Belum ada latihan.</div>'}
-    <h3>💾 Cadangan</h3><p class="muted">Semua data hanya tersimpan di perangkat ini. Cadangan berisi latihan, kardio, badan, ukuran ayam, dan catatan makan. Foto makanan tidak ikut, jadi kirim ke laptop.</p>
-    <div class="row">${btn('backup', 'Simpan')}${btn('restore', 'Pulihkan')}</div><input type="file" id="file" accept=".json,application/json" hidden>`;
 }
 function stagesPage() {
   return `<span class="tag">Tahap</span><h2>Naik sedikit demi sedikit</h2><p class="lead">Naik setelah syaratnya tercapai rapi di dua sesi lengkap berturut-turut.</p>` + Object.keys(T).filter(k => !T[k].fixed).map(k => {
@@ -118,6 +88,9 @@ function work() {
   const tag = `<div><span class="tag">Gerakan ${cur.i + 1} dari ${cur.steps.length}</span></div>`;
   if (cur.phase === 'rest') {
     const p = cur.last;
+    if (autoNext()) return `${top}<div class="mid"><h2>Istirahat</h2><div class="clock" id="clock"></div><p class="muted">Lanjut sendiri setelah ini</p>
+      <div class="panel"><b>Berikutnya: ${s.name}${s.sides ? `, kaki ${cur.set % 2 ? 'kanan' : 'kiri'}` : ''}</b><p>${s.how}</p><p class="muted">Set ${cur.set + 1} dari ${s.sets}</p></div></div>
+      <div class="row">${btn('go', '⏸ Jeda')}${btn('rest', '+15 detik', '', '15')}</div>${btn('hold', 'Mulai sekarang →', 'pri big')}${foot}`;
     return `${top}<div class="mid"><h2>Istirahat</h2><div class="clock" id="clock"></div>
       <div class="row tight">${btn('rest', '−15 detik', '', '-15')}${btn('rest', '+15 detik', '', '15')}</div>
       <p>Berikutnya: <b>${s.name}, set ${cur.set + 1}</b></p>
