@@ -16,6 +16,8 @@ const Logic = (() => {
       { name: 'Advanced tuck front lever', how: 'Jauhkan lutut dari dada. Berhenti saat pinggul mulai turun.', sets: 3, lo: 3, hi: 5, goal: null, rest: 120 } ] },
     pull: { name: 'Pull up', unit: 'rep', strength: true, stages: [3, 4, 5].map(r => (
       { name: 'Pull up atau chin up', how: 'Turun terkendali. Sisakan 1-2 rep.', sets: 3, lo: r, hi: r, goal: r, rest: 90 })) },
+    row: { name: 'Inverted row', unit: 'rep', strength: true, stages: [[2, 8], [3, 8], [3, 10]].map(([sets, r]) => (
+      { name: 'Inverted row', how: 'Turunkan bar setinggi pinggang, kunci rapat, lalu uji dengan sebagian berat badan. Badan lurus, tarik dada ke bar, rapatkan belikat 1 detik. Makin tegak makin ringan.', sets, lo: r, hi: r, goal: r, rest: 90 })) },
     push: { name: 'Push up', unit: 'rep', strength: true, stages: [[8, 10], [10, 12]].map(([lo, hi]) => (
       { name: 'Push up', how: 'Badan lurus, dada turun dekat lantai. Sisakan 1-2 rep.', sets: 3, lo, hi, goal: hi, rest: 90 })) },
     pike: { name: 'Pike push up', unit: 'rep', strength: true, stages: [[2, 3], [3, 3], [3, 5]].map(([sets, r]) => (
@@ -29,7 +31,7 @@ const Logic = (() => {
     A: ['Putar bahu dan pergelangan 1 menit', 'Gantung aktif 20 detik', 'Scapular pull 8x'],
     B: ['Pergelangan tangan 1-2 menit', 'Putar bahu 1 menit', 'Scapular push up 8x'],
   };
-  const ORDER = { A: ['lsit', 'pull', 'lever', 'hollow'], B: ['handstand', 'pike', 'push', 'legs'] };
+  const ORDER = { A: ['lsit', 'pull', 'lever', 'row', 'hollow'], B: ['handstand', 'pike', 'push', 'legs'] };
   const MINI = { A: ['lsit', 'pull'], B: ['handstand', 'push'] };
   const STRETCH = {
     A: { kind: 'stretch', name: 'Peregangan hamstring', how: 'Duduk, condong ke depan dari pinggul. Tarikan ringan, jangan sampai nyeri.', secs: 120 },

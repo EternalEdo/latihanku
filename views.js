@@ -1,6 +1,6 @@
 // Semua tampilan. Memakai data, cur, pick, dan lainnya dari app.js saat dipanggil.
 const TABS = [['home', '🏋️', 'Latihan'], ['meals', '🍱', 'Makan'], ['results', '📊', 'Hasil'], ['stages', '🎯', 'Tahap']];
-const INFO = { A: ['L-sit dan tarik', 'L-sit, pull up, front lever'], B: ['Handstand dan dorong', 'Handstand, pike, push up'] };
+const INFO = { A: ['L-sit dan tarik', 'L-sit, pull up, front lever, row'], B: ['Handstand dan dorong', 'Handstand, pike, push up'] };
 const SLEEP = [[4, '4 jam'], [5, '5 jam'], [6, '6 jam'], [7, '7 jam'], [8, '8 jam'], [9, '9+ jam']];
 const SHOULDER = [[0, 'Tidak pegal'], [2, 'Sedikit pegal'], [5, 'Pegal sekali'], [8, 'Nyeri']];
 
@@ -23,7 +23,7 @@ function home() {
       <p class="muted">${week} dari 2-3 sesi minggu ini</p>
       ${note ? `<div class="box warn">${note}</div>` : ''}
       <h3 class="lbl">Pilih sesi</h3><div class="cards">${['A', 'B'].map(t => card('type', t, `Sesi ${t}${t === next ? ' · giliran' : ''}`, INFO[t][1], t === type)).join('')}</div>
-      <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', '20-25 menit', 'Lengkap', !short)}${card('short', '1', '5 menit', 'Saat lelah', short)}</div>
+      <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', type === 'A' ? '25-30 menit' : '20-25 menit', 'Lengkap', !short)}${card('short', '1', '5 menit', 'Saat lelah', short)}</div>
       ${btn('start', `Mulai Sesi ${type} →`, 'pri big')}</section>
     ${ups.map(k => `<div class="box focus"><b>${T[k].name}: siap naik tahap</b>Naik kalau semua set rapi dan bahu tidak nyeri.${btn('up', 'Naik tahap', 'sel wide', k)}</div>`).join('')}
     ${cardioHome()}
