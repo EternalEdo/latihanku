@@ -116,7 +116,7 @@ async function removeMeals(ids) {
 const setDraft = d => { draft = d; saveDraft(); };
 
 const MEAL_DO = {
-  newMeal: () => { setDraft(newDraft()); DO.tab('meal'); },
+  newMeal: () => { allFoods = false; setDraft(newDraft()); DO.tab('meal'); },
   again: k => { setDraft(newDraft(meals.find(m => m.id === k))); DO.tab('meal'); },
   cancelMeal: () => { setDraft(null); DO.tab('meals'); },
   slot: k => { draft.slot = k; saveDraft(); document.querySelectorAll('[data-do=slot]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); },

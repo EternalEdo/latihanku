@@ -89,7 +89,15 @@ function dailyBox(today) {
     <p class="muted">${left > 0 ? `Kurang ${left} g protein. Bisa dari ${idea(left)}.` : '✓ Protein hari ini sudah cukup.'}</p>
     ${t.missing ? `<p class="muted">${t.missing} isi piring belum ada gizinya, jadi belum terhitung.</p>` : ''}`;
 }
-const quickFoods = () => `<h3 class="lbl">Tambah cepat</h3><div class="chips">${FOODS.map((f, n) => btn('quick', `${f.icon} ${f.name}`, 'small', n)).join('')}${btn('quick', "🍗 Geprek D'Okeh", 'small', 'geprek')}</div>`;
+const GROUPS = { 'Ayam goreng': 'Lauk', 'Nasi merah': 'Nasi dan bubur', 'Bakso kuah': 'Makanan jadi dan jajanan', 'Tumis sayur': 'Sayur', 'Roti tawar': 'Roti, oat, kacang', Apel: 'Buah', 'Kopi susu': 'Minuman' }; // makanan pertama tiap kelompok
+let allFoods = false;
+function allFoodsBox() {
+  const seen = new Set(), mine = remembered().filter(i => !seen.has(plain(i.name)) && seen.add(plain(i.name))).slice(0, 12);
+  return `${mine.length ? `<h3 class="lbl">Pernah kamu isi</h3><div class="chips">${mine.map(i => btn('quick', `🕘 ${esc(i.name)}`, 'small', 'my' + remembered().indexOf(i))).join('')}</div>` : ''}
+    <div class="chips">${MORE_FOODS.map((f, n) => `${GROUPS[f.name] ? `</div><h3 class="lbl">${GROUPS[f.name]}</h3><div class="chips">` : ''}${btn('quick', `${f.icon} ${f.name}`, 'small', 'm' + n)}`).join('')}</div>`;
+}
+const quickFoods = () => `<h3 class="lbl">Tambah cepat</h3><div class="chips">${FOODS.map((f, n) => btn('quick', `${f.icon} ${f.name}`, 'small', n)).join('')}${btn('quick', "🍗 Geprek D'Okeh", 'small', 'geprek')}</div>
+  <br>${btn('allFoods', allFoods ? 'Tutup daftar' : `📋 Lihat semua makanan (${FOODS.length + MORE_FOODS.length})`, 'wide')}${allFoods ? allFoodsBox() : ''}`;
 const known = () => [...remembered().map(i => ({ icon: '🕘', name: i.name.trim(), add: [i.qty || '1', portion(i).unit] })),
   ...FOODS, ...RECIPES.map(r => ({ icon: r.icon, name: r.name, add: ['1', 'porsi'] })), { icon: '🍗', name: geprekItem().name, add: [geprekItem().qty, 'gram'] }, ...MORE_FOODS];
 function suggest(i) { // paling banyak 5, yang berawalan sama di depan
@@ -125,6 +133,7 @@ function mealReport() { // 14 hari terakhir yang ada catatannya
   }).join('\n') : '';
 }
 const FOOD_DO = {
+  allFoods: () => { allFoods = !allFoods; render(); },
   sug: k => { // jumlah yang sudah diketik dipertahankan kalau satuannya cocok
     const [n, at] = k.split(':').map(Number), it = draft.items[n], f = suggest(it)[at];
     if (!f) return;
@@ -139,7 +148,8 @@ const FOOD_DO = {
   },
   autoGizi: n => { const { name, qty, unit } = draft.items[n]; draft.items[n] = { name, qty, unit }; saveDraft(); render(); },
   quick: k => {
-    const f = FOODS[k], it = f ? { name: f.name, qty: f.add[0], unit: f.add[1] } : geprekItem();
+    const mine = k.startsWith('my') && remembered()[k.slice(2)];
+    const f = mine ? { name: mine.name, add: [mine.qty || '1', portion(mine).unit] } : k[0] === 'm' ? MORE_FOODS[k.slice(1)] : FOODS[k], it = f ? { name: f.name, qty: f.add[0], unit: f.add[1] } : geprekItem();
     const last = draft.items.length - 1;
     if (!draft.items[last].name.trim()) draft.items[last] = it; else draft.items.push(it);
     saveDraft(); render(); toast(`${it.name} ditambahkan`);
