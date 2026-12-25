@@ -2,7 +2,7 @@
 // Semua angka untuk 1 porsi tanpa nasi. pack = isi satu kemasan belanja (satuan sama dengan qty), price = harga sekemasan.
 // gizi: [nama, kkal, protein, karbohidrat, lemak]
 const RECIPES = [{
-  id: 'orek-tempe-tahu-telur', icon: '🍳', name: 'Orak-arik tempe tahu telur', time: '± 20 menit', priced: 'Desember 2026',
+  id: 'orek-tempe-tahu-telur', icon: '🍳', name: 'Orak-arik tempe tahu telur', time: '± 25 menit', priced: 'Desember 2026',
   buy: [
     { name: 'Tempe', qty: 125, unit: 'g', pack: 400, label: 'papan', price: 8000, prep: 'potong dadu kecil' },
     { name: 'Tahu kuning', qty: 150, unit: 'g', pack: 400, label: 'bungkus', price: 5000, prep: 'bilas, tiriskan, potong dadu' },
@@ -14,20 +14,22 @@ const RECIPES = [{
     { name: 'Bawang daun', qty: 1, unit: 'batang', pack: 3, label: 'ikat kecil', price: 2000, prep: 'iris, pisahkan putih dan hijaunya' },
   ],
   pantry: [
-    { name: 'Minyak goreng', qty: 2, unit: 'sdt' }, { name: 'Air', qty: 3, unit: 'sdm' }, { name: 'Garam', qty: 1, unit: 'jumput' },
-    { name: 'Kaldu bubuk', qty: 0.25, unit: 'sdt' }, { name: 'Lada bubuk', qty: 1, unit: 'jumput' }, { name: 'Gula (opsional)', qty: 0.25, unit: 'sdt' },
+    { name: 'Minyak goreng', qty: 3, unit: 'sdt' }, { name: 'Air', qty: 6, unit: 'sdm' }, { name: 'Kecap manis', qty: 1, unit: 'sdm' },
+    { name: 'Kaldu bubuk', qty: 0.5, unit: 'sdt' }, { name: 'Garam', qty: 0.25, unit: 'sdt' }, { name: 'Lada bubuk', qty: 0.25, unit: 'sdt' },
   ],
-  pantryCost: 700,
+  pantryCost: 1200,
   steps: [
-    '<b>Keringkan tempe dan tahu.</b> Panaskan sekitar ¾ bagian minyak di api sedang. Masak 3-4 menit sampai berkulit tipis, lalu sisihkan ke pinggir wajan.',
-    '<b>Orak-arik telur.</b> Tambahkan sisa minyak kalau wajan kering. Tuang telur, tunggu bawahnya set, lalu orak-arik kasar.',
-    '<b>Tumis bumbu.</b> Bombai dan bagian putih bawang daun dulu sampai layu. Masukkan bawang merah, bawang putih, dan cengek sampai harum.',
-    '<b>Satukan.</b> Aduk semuanya, tuang air, lalu beri garam, kaldu, lada, dan gula. Masak di api sedang-besar sampai air menyusut.',
-    '<b>Selesaikan.</b> Masukkan bagian hijau bawang daun, aduk 30 detik, cicipi, lalu angkat.',
+    '<b>Larutkan bumbu.</b> Campur air, kecap manis, kaldu, garam, dan lada di gelas.',
+    '<b>Goreng tempe.</b> Panaskan sekitar ⅔ bagian minyak di api sedang. Masak tempe 5-6 menit sampai cokelat keemasan, jangan sering diaduk.',
+    '<b>Masukkan tahu.</b> Masak 3 menit sambil dibalik pelan supaya tidak hancur. Angkat tempe dan tahu.',
+    '<b>Orak-arik telur.</b> Tuang telur, tunggu bawahnya set, orak-arik kasar sampai hampir matang, lalu angkat.',
+    '<b>Tumis bawang.</b> Pakai sisa minyak. Bombai dan bagian putih bawang daun dulu sampai layu, lalu bawang merah, bawang putih, dan cengek sampai harum.',
+    '<b>Tuang larutan bumbu</b> ke tumisan bawang dan tunggu mendidih. Baru masukkan tempe dan tahu, aduk 1-2 menit sampai saus tinggal sedikit.',
+    '<b>Selesaikan.</b> Masukkan telur dan bagian hijau bawang daun, aduk 30 detik, cicipi, lalu angkat selagi masih agak basah.',
   ],
-  tip: 'Tahu kuning biasanya sudah asin. Cicipi dulu sebelum menambah garam.',
+  tip: 'Kalau tempe, tahu, atau telurnya ditambah, tambah juga larutan bumbunya. Tahu kuning kadang sudah asin, jadi cicipi sebelum menambah garam. Kurang gurih? Beri 1 sdt saus tiram.',
   keep: '2-3 hari di kulkas. Tahunya bisa sedikit berair.',
-  gizi: [['Tempe', 241, 24, 10, 13.5], ['Tahu kuning', 120, 13.5, 3, 7], ['Telur', 144, 12.5, 1, 10], ['Minyak, bumbu', 105, 1, 6, 9]],
+  gizi: [['Tempe', 241, 24, 10, 13.5], ['Tahu kuning', 120, 13.5, 3, 7], ['Telur', 144, 12.5, 1, 10], ['Minyak, kecap, bumbu', 190, 1.5, 17, 13.5]],
 }, {
   id: 'tempe-kecap-telur-dadar', icon: '🍛', name: 'Tempe kecap telur dadar', time: '± 15 menit', priced: 'Desember 2026',
   buy: [
