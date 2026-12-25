@@ -177,7 +177,7 @@ const DO = {
   finish: () => {
     if (!Object.values(cur.res).some(a => a.length)) { toast('Belum ada set yang tercatat'); return; }
     const fin = cur.fin || {};
-    if (fin.shoulder == null) { toast('Pilih dulu kondisi bahumu'); return; }
+    if (fin.shoulder == null && cur.type !== 'F') { toast('Pilih dulu kondisi bahumu'); return; }
     data.logs.push({ id: String(Date.now()), date: L.dateKey(), type: cur.type, mini: cur.mini, solo: !!cur.solo, stages: cur.stages, sets: cur.res,
       sleep: fin.sleep ?? null, shoulder: fin.shoulder ?? null, note: document.getElementById('note').value.trim() });
     if (!save()) { data.logs.pop(); return; }

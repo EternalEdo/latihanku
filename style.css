@@ -176,3 +176,4 @@ input[type=text],input[type=date],select{width:100%;min-width:0;min-height:52px;
 .trend polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
 .trend circle{fill:var(--accent)}
 summary{padding:14px 0;font-weight:600;cursor:pointer}
+.cards.one{grid-template-columns:1fr;margin-top:10px}

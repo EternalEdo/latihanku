@@ -1,6 +1,7 @@
 // Semua tampilan. Memakai data, cur, pick, dan lainnya dari app.js saat dipanggil.
 const TABS = [['home', '🏋️', 'Latihan'], ['meals', '🍱', 'Makan'], ['results', '📊', 'Hasil'], ['stages', '🎯', 'Tahap']];
-const INFO = { A: ['L-sit dan tarik', 'L-sit, pull up, front lever, row'], B: ['Handstand dan dorong', 'Handstand, push up, kaki'] };
+const INFO = { A: ['L-sit dan tarik', 'L-sit, pull up, front lever, row'], B: ['Handstand dan dorong', 'Handstand, push up, kaki'], F: ['Kelenturan seluruh badan', 'Hari istirahat atau setelah lari'] };
+const sesi = t => (t === 'F' ? 'Kelenturan' : `Sesi ${t}`);
 const SLEEP = [[4, '4 jam'], [5, '5 jam'], [6, '6 jam'], [7, '7 jam'], [8, '8 jam'], [9, '9+ jam']];
 const SHOULDER = [[0, 'Tidak pegal'], [2, 'Sedikit pegal'], [5, 'Pegal sekali'], [8, 'Nyeri']];
 
@@ -12,19 +13,21 @@ const stepper = (value, sm) => `<div class="step ${sm ? 'sm' : ''}"><button clas
 
 function home() {
   const today = L.dateKey(), next = L.nextType(data.logs), type = pick || next, since = L.daysSince(data.logs, today);
-  const last = data.logs[data.logs.length - 1], steps = L.build(type, short, data.stages), week = L.weekCount(data.logs, today);
+  const last = data.logs.filter(l => l.shoulder != null).pop(), steps = L.build(type, short, data.stages), week = L.weekCount(data.logs, today);
   let note = '';
   if (last && last.shoulder >= 4 && type === 'B') note = 'Terakhir bahumu pegal atau nyeri. Kalau belum pulih, pilih Sesi A yang ringan atau istirahat.';
-  else if (since !== null && since < 2) note = `Sesi terakhirmu ${since <= 0 ? 'hari ini' : 'kemarin'}. Sebaiknya ada jeda minimal 1 hari.`;
+  else if (type !== 'F' && since !== null && since < 2) note = `Sesi terakhirmu ${since <= 0 ? 'hari ini' : 'kemarin'}. Sebaiknya ada jeda minimal 1 hari.`;
+  const lentur = L.weekCount(data.logs, today, true);
   const ups = L.readyToLevel(data.logs, data.stages);
-  return `<section class="hero"><span class="tag">${type === next ? 'Giliranmu' : 'Pilihanmu'} · Sesi ${type}</span>
+  return `<section class="hero"><span class="tag">${type === next ? 'Giliranmu' : 'Pilihanmu'} · ${sesi(type)}</span>
       <h2>${INFO[type][0]}</h2>
-      <div class="prog"><i style="width:${Math.min(1, week / 3) * 100}%"></i></div>
-      <p class="muted">${week} dari 2-3 sesi minggu ini</p>
+      <div class="prog"><i style="width:${Math.min(1, type === 'F' ? lentur / 4 : week / 3) * 100}%"></i></div>
+      <p class="muted">${type === 'F' ? `${lentur} dari 3-4x kelenturan minggu ini` : `${week} dari 2-3 sesi minggu ini`}</p>
       ${note ? `<div class="box warn">${note}</div>` : ''}
       <h3 class="lbl">Pilih sesi</h3><div class="cards">${['A', 'B'].map(t => card('type', t, `Sesi ${t}${t === next ? ' · giliran' : ''}`, INFO[t][1], t === type)).join('')}</div>
-      <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', '25-30 menit', 'Lengkap', !short)}${card('short', '1', '5 menit', 'Saat lelah', short)}</div>
-      ${btn('start', `Mulai Sesi ${type} →`, 'pri big')}</section>
+      <div class="cards one">${card('type', 'F', '🧘 Kelenturan', INFO.F[1], type === 'F')}</div>
+      <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', type === 'F' ? '± 25 menit' : '25-30 menit', 'Lengkap', !short)}${card('short', '1', type === 'F' ? '± 8 menit' : '5 menit', 'Saat lelah', short)}</div>
+      ${btn('start', `Mulai ${sesi(type)} →`, 'pri big')}</section>
     ${ups.map(k => `<div class="box focus"><b>${T[k].name}: siap naik tahap</b>Naik kalau semua set rapi dan bahu tidak nyeri.${btn('up', 'Naik tahap', 'sel wide', k)}</div>`).join('')}
     ${cardioHome()}
     <h3>📋 Isi latihan</h3><p class="muted">Tekan gerakan untuk melihat caranya.</p>
@@ -41,14 +44,14 @@ function results() {
     const now = b != null ? b : a, diff = a != null && b != null && b !== a ? ` <span class="${b > a ? 'good' : 'bad'}">${b > a ? '+' : ''}${b - a}</span>` : '';
     return `<tr><td>${T[k].name}</td><td><b>${now != null ? `${now} ${T[k].unit}` : 'belum dites'}</b>${diff}</td></tr>`;
   }).join('');
-  const charts = Object.keys(T).map(k => {
+  const charts = Object.keys(T).filter(k => !T[k].flex).map(k => {
     const s = L.series(data.logs, k, data.stages).slice(-10);
     if (!s.length) return '';
     const top = Math.max(...s.map(x => x.best), 1);
     return `<div class="panel"><div class="head"><span>${T[k].strength ? T[k].name : T[k].stages[L.stageOf(data.stages, k)].name}</span><span class="accent">${s[s.length - 1].best} ${T[k].unit}</span></div>
       <div class="bars">${s.map(x => `<div title="${nice(x.date)}">${x.best}<i style="height:${x.best / top * 75}%"></i></div>`).join('')}</div></div>`;
   }).join('');
-  const history = data.logs.slice().reverse().map(l => `<div class="panel"><div class="head"><span>${nice(l.date)}</span><span class="tag ${l.solo ? 'f' : ''}">${l.solo ? 'Satu gerakan' : `Sesi ${l.type}${l.mini ? ' · 5 menit' : ''}`}</span></div>
+  const history = data.logs.slice().reverse().map(l => `<div class="panel"><div class="head"><span>${nice(l.date)}</span><span class="tag ${l.solo ? 'f' : ''}">${l.solo ? 'Satu gerakan' : `${sesi(l.type)}${l.mini ? (l.type === 'F' ? ' · singkat' : ' · 5 menit') : ''}`}</span></div>
       <p>${Object.keys(l.sets).filter(k => l.sets[k].length).map(k => `${T[k].name} <b>${l.sets[k].join(' / ')}</b>`).join('<br>')}</p>
       <p class="muted">${[l.sleep != null ? `Tidur ${l.sleep} jam` : '', l.shoulder != null ? `bahu ${l.shoulder}/10` : '', esc(l.note)].filter(Boolean).join(', ')}</p>
       ${btn('del', armed === l.id ? 'Tekan lagi untuk menghapus' : 'Hapus', 'danger', esc(l.id))}</div>`).join('');
@@ -77,6 +80,7 @@ function guide() {
   return `<span class="tag">Panduan</span><h2>Cara latihan</h2>
     <ol class="steps"><li><b>2-3 sesi per minggu</b>, bergantian A dan B, tanpa hari tetap.</li><li><b>Jeda minimal 1 hari.</b> Kalau terlewat, lanjutkan saja urutannya.</li>
     <li><b>Berhenti saat posisi mulai rusak</b>, meskipun target belum tercapai.</li><li><b>Sisakan 1-2 rep</b> di pull up dan push up.</li></ol>
+    <div class="box tip"><b>Kelenturan</b>3-4x seminggu di hari istirahat, setelah lari, atau sebelum tidur. Jangan tepat sebelum Sesi A atau B. Bunyi 1x di 30 detik, 2x di 45 detik lalu berhenti sendiri.</div>
     <div class="box tip"><b>Lelah atau kurang tidur?</b>Pilih durasi 5 menit. Kalau sangat lelah atau sakit, istirahat saja.</div>
     <div class="box focus"><b>Hanya sempat satu gerakan?</b>Tekan gerakannya di halaman Latihan, lalu pilih Latihan ini saja. Giliran A dan B tidak berubah.</div>
     <div class="box bad"><b>Hentikan latihan kalau ada</b>nyeri tajam, nyeri di dalam sendi, kesemutan, lengan melemah, atau bahu terasa mau lepas. Periksakan kalau menetap atau berulang.</div>
@@ -97,7 +101,7 @@ function work() {
   if (!s) return `${top}<span class="tag">Selesai</span><h2>Kerja bagus!</h2><p class="lead">Catat kondisimu sebentar.</p>
     <h3 class="lbl">Tidur semalam</h3>${choice('sleep', SLEEP)}
     <h3 class="lbl">Kondisi bahu sekarang</h3>${choice('shoulder', SHOULDER).replace('three', '')}
-    <label for="note">Catatan (boleh kosong)</label><textarea id="note" rows="2" maxlength="300"></textarea>
+    <label for="note">Catatan (boleh kosong)</label><textarea id="note" rows="2" maxlength="300"${cur.type === 'F' ? ' placeholder="Jarak jari tangan ke ujung kaki: kurang ... cm"' : ''}></textarea>
     ${btn('finish', 'Simpan latihan', 'pri big')}${btn('drop', 'Buang latihan ini', 'danger wide')}`;
 
   const foot = `<div class="row foot">${btn('next', 'Lewati')}${btn('end', armed === 'end' ? 'Tekan lagi' : 'Akhiri')}</div>`;

@@ -32,16 +32,27 @@ const Logic = (() => {
     legs: { name: 'Angkat kaki duduk', unit: 'rep', fixed: true, strength: true, stages: [
       { name: 'Angkat kaki lurus sambil duduk', how: 'Duduk tegak, tangan di samping paha, angkat kaki pelan, tahan 1-2 detik di atas.', sets: 3, lo: 8, hi: 8, goal: null, rest: 45 } ] },
   };
+  // Kelenturan: tiap set 30-45 detik, berhenti otomatis di 45.
+  const flex = (name, sets, how, sides) => ({ name, unit: 'detik', fixed: true, flex: true, stages: [{ name, how: how + ' Tarikan ringan sampai sedang, napas pelan.', sets, lo: 30, hi: 45, goal: null, rest: 15, ...(sides ? { sides } : {}) }] });
+  Object.assign(TRACKS, {
+    fham: flex('Hamstring duduk', 4, 'Satu kaki lurus, kaki lain ditekuk ke samping. Condong ke depan dari pinggul, punggung tetap panjang.', true),
+    fhip: flex('Pinggul depan', 4, 'Posisi lunge, lutut belakang di lantai. Kencangkan bokong, lalu dorong pinggul sedikit ke depan. Sisi yang disebut adalah kaki belakang.', true),
+    fglute: flex('Bokong angka 4', 4, 'Berbaring, letakkan mata kaki di atas lutut kaki lain, lalu tarik paha ke arah dada. Sisi yang disebut adalah kaki yang disilangkan.', true),
+    fadd: flex('Paha dalam', 2, 'Duduk, satukan kedua telapak kaki, lutut dibiarkan turun ke samping. Jangan menekan lutut dengan tangan.'),
+    fcalf: flex('Betis di dinding', 2, 'Tangan di dinding, kaki belakang lurus dan tumit menempel lantai. Sisi yang disebut adalah kaki belakang.', true),
+    fbahu: flex('Bahu dan ketiak', 2, 'Berdiri menghadap dinding, telapak setinggi dada. Mundur, lengan lurus, bungkuk dari pinggul, lalu biarkan dada turun ke arah lantai.'),
+    fdada: flex('Dada di pintu', 2, 'Lengan bawah di kedua sisi kusen pintu, siku setinggi bahu. Condong pelan ke depan. Turunkan siku kalau bahu depan terasa menjepit.'),
+    fback: flex('Perut dan punggung', 2, 'Tengkurap, tumpu di lengan bawah, angkat dada pelan. Pinggul tetap di lantai. Kurangi kalau pinggang menekan.'),
+    fwrist: flex('Pergelangan tangan', 2, 'Berlutut, telapak di lantai dengan jari ke arah lutut. Geser badan ke belakang sedikit saja.'),
+  });
   const WARM = {
+    F: ['Jalan di tempat 1-2 menit, lewati kalau baru selesai lari', 'Ayun kaki depan-belakang 10x per kaki', 'Putar pinggul dan bahu 30 detik'],
     A: ['Putar bahu dan pergelangan 1 menit', 'Gantung aktif 20 detik', 'Scapular pull 8x'],
     B: ['Pergelangan tangan 1-2 menit', 'Putar bahu 1 menit', 'Scapular push up 8x'],
   };
-  const ORDER = { A: ['lsit', 'pull', 'lever', 'row', 'hollow'], B: ['handstand', 'pike', 'push', 'legs', 'split', 'bridge'] };
-  const MINI = { A: ['lsit', 'pull'], B: ['handstand', 'push'] };
-  const STRETCH = {
-    A: { kind: 'stretch', name: 'Peregangan hamstring', how: 'Duduk, condong ke depan dari pinggul. Tarikan ringan, jangan sampai nyeri.', secs: 120 },
-    B: { kind: 'stretch', name: 'Peregangan bahu', how: 'Berdiri menghadap dinding, tempelkan kedua telapak setinggi dada. Melangkah mundur, lengan tetap lurus, lalu bungkukkan badan dari pinggul seperti huruf L terbalik. Biarkan dada turun ke arah lantai sampai ketiak dan bahu terasa tertarik ringan. Tahan sambil bernapas, jangan sampai nyeri.', secs: 120 },
-  };
+  const ORDER = { A: ['lsit', 'pull', 'lever', 'row', 'hollow', 'fham'], B: ['handstand', 'pike', 'push', 'legs', 'split', 'bridge', 'fbahu'],
+    F: ['fham', 'fhip', 'fglute', 'fadd', 'fcalf', 'fbahu', 'fdada', 'fback', 'fwrist'] };
+  const MINI = { A: ['lsit', 'pull'], B: ['handstand', 'push'], F: ['fham', 'fhip', 'fadd', 'fbahu', 'fdada'] };
   const BASE = { date: '2026-12-20', push: 14, pull: 5, pike: 5 };
   const DAY = 864e5;
 
@@ -54,21 +65,20 @@ const Logic = (() => {
     const steps = [{ kind: 'list', name: mini ? 'Pemanasan singkat' : 'Pemanasan', items: WARM[type] }];
     for (const key of (mini ? MINI : ORDER)[type]) {
       const s = TRACKS[key].stages[stageOf(stages, key)];
-      const sets = mini ? (s.sides ? 2 : 1) : s.sets;
+      const sets = mini ? (s.sides ? 2 : 1) : type !== 'F' && TRACKS[key].flex ? 2 : s.sets; // di akhir Sesi A dan B peregangan cukup 2 set
       steps.push({ ...s, key, sets, kind: TRACKS[key].unit === 'detik' ? 'hold' : 'reps' });
     }
-    if (!mini) steps.push(STRETCH[type]);
     return steps;
   }
-  const full = logs => logs.filter(l => !l.solo); // latihan satu gerakan tidak mengubah giliran
+  const full = logs => logs.filter(l => !l.solo && l.type !== 'F'); // satu gerakan dan kelenturan tidak mengubah giliran
   const nextType = logs => ((full(logs).pop() || {}).type === 'A' ? 'B' : 'A');
   const daysSince = (logs, today) => (full(logs).length ? dayNum(today) - dayNum(full(logs).pop().date) : null);
-  function weekCount(logs, today) { // minggu dimulai Senin
+  function weekCount(logs, today, flex) { // minggu dimulai Senin
     const n = dayNum(today), monday = n - ((n + 3) % 7);
-    return full(logs).filter(l => dayNum(l.date) >= monday && dayNum(l.date) <= n).length;
+    return (flex ? logs.filter(l => l.type === 'F' && !l.solo) : full(logs)).filter(l => dayNum(l.date) >= monday && dayNum(l.date) <= n).length;
   }
   function readyToLevel(logs, stages) {
-    const last = logs[logs.length - 1];
+    const last = logs.filter(l => l.shoulder != null).pop();
     if (!last || last.shoulder >= 4) return [];
     return Object.keys(TRACKS).filter(key => {
       const t = TRACKS[key], i = stageOf(stages, key), s = t.stages[i];
@@ -79,7 +89,7 @@ const Logic = (() => {
   }
   function totals(logs) {
     const r = { sessions: full(logs).length, reps: 0, secs: 0 };
-    for (const l of logs) for (const k in l.sets) if (TRACKS[k])
+    for (const l of logs) for (const k in l.sets) if (TRACKS[k] && !TRACKS[k].flex)
       r[TRACKS[k].unit === 'rep' ? 'reps' : 'secs'] += l.sets[k].reduce((a, b) => a + b, 0);
     return r;
   }
@@ -108,7 +118,7 @@ const Logic = (() => {
     out.push(`Total: ${t.sessions} sesi, ${t.reps} rep, ${t.secs} detik menahan`);
     out.push('Tahap sekarang: ' + ['lsit', 'handstand', 'lever'].map(k => TRACKS[k].stages[stageOf(data.stages, k)].name).join('; '), '');
     for (const l of data.logs) {
-      const p = [l.solo ? `${l.date} Satu gerakan` : `${l.date} Sesi ${l.type}${l.mini ? ' (5 menit)' : ''}`];
+      const p = [l.solo ? `${l.date} Satu gerakan` : l.type === 'F' ? `${l.date} Kelenturan${l.mini ? ' (singkat)' : ''}` : `${l.date} Sesi ${l.type}${l.mini ? ' (5 menit)' : ''}`];
       for (const k in l.sets) if (TRACKS[k] && l.sets[k].length)
         p.push(`${TRACKS[k].stages[stageOf(l.stages, k)].name} ${l.sets[k].join('/')} ${TRACKS[k].unit}`);
       if (l.sleep != null) p.push(`tidur ${l.sleep} jam`);
@@ -131,7 +141,7 @@ const Logic = (() => {
     const date = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
     if (!d || !Array.isArray(d.logs)) return null;
     const pick = o => Object.fromEntries(Object.keys(TRACKS).filter(k => o && num(o[k])).map(k => [k, o[k]]));
-    const logs = d.logs.filter(l => l && date(l.date) && (l.type === 'A' || l.type === 'B') && l.sets).map(l => ({
+    const logs = d.logs.filter(l => l && date(l.date) && ['A', 'B', 'F'].includes(l.type) && l.sets).map(l => ({
       id: String(l.id), date: l.date, type: l.type, mini: !!l.mini, solo: !!l.solo, stages: pick(l.stages),
       sets: Object.fromEntries(Object.keys(TRACKS).filter(k => Array.isArray(l.sets[k])).map(k => [k, l.sets[k].filter(num)])),
       sleep: num(l.sleep) ? l.sleep : null, shoulder: num(l.shoulder) ? l.shoulder : null, note: String(l.note || '').slice(0, 300),
