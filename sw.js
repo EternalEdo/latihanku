@@ -1,5 +1,5 @@
 // Menyimpan aplikasi supaya bisa dibuka tanpa internet. Pembaruan diambil di latar belakang.
-const CACHE = 'latihanku-16';
+const CACHE = 'latihanku-17';
 const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'views.js', 'meals.js', 'recipes.js', 'cardio.js', 'foods.js', 'body.js', 'history.js', 'badges.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

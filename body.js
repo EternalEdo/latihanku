@@ -63,6 +63,7 @@ async function restoreExtra(d) {
   const str = (v, n) => String(v ?? '').slice(0, n), known = new Set(meals.map(m => m.id));
   const add = (Array.isArray(d.meals) ? d.meals : []).filter(m => m && /^\d+$/.test(m.id) && /^\d{4}-\d\d-\d\d$/.test(m.date) && Array.isArray(m.items) && m.items.length && !known.has(m.id)).map(m => ({
     id: String(m.id), date: m.date, time: str(m.time, 5), slot: SLOTS.some(s => s[0] === m.slot) ? m.slot : 'camilan', note: str(m.note, 300), photo: null, sent: !!m.sent,
-    items: m.items.filter(Boolean).map(i => ({ name: str(i.name, 80), qty: str(i.qty, 8), unit: UNITS.includes(i.unit) ? i.unit : 'porsi', prot: str(i.prot, 6), kcal: str(i.kcal, 6) })) }));
+    items: m.items.filter(Boolean).map(i => ({ name: str(i.name, 80), qty: str(i.qty, 8), unit: UNITS.includes(i.unit) ? i.unit : 'porsi', prot: str(i.prot, 6), kcal: str(i.kcal, 6), ...(i.own === true ? { own: true } : {}),
+      ...(Array.isArray(i.gz) && i.gz.length === 2 && i.gz.every(x => Number.isFinite(x) && x >= 0) ? { gz: i.gz } : {}) })) }));
   if (add.length) { await store('readwrite', s => { add.forEach(m => s.put(m)); }); meals = meals.concat(add); }
 }

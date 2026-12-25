@@ -30,7 +30,7 @@ function newDraft(from) {
   const d = new Date(), h = d.getHours();
   return { id: String(Date.now()), date: L.dateKey(d), time: `${String(h).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`,
     slot: h < 10 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'camilan' : 'malam',
-    items: from ? from.items.map(i => ({ ...i })) : [{ name: '', qty: '', unit: 'gram' }], note: from ? from.note : '', photo: null, sent: false };
+    items: from ? from.items.map(reuse) : [{ name: '', qty: '', unit: 'gram' }], note: from ? from.note : '', photo: null, sent: false };
 }
 
 const mealCard = m => `<div class="panel">
@@ -58,7 +58,7 @@ function mealForm() {
     <h3 class="lbl">Waktu makan</h3><div class="cards">${SLOTS.map(([k, n]) => `<button class="pick" data-do="slot" data-k="${k}" aria-pressed="${draft.slot === k}">${n}</button>`).join('')}</div>
     ${quickFoods()}
     <h3 class="lbl">Isi piring</h3>
-    ${draft.items.map((it, n) => `<div class="panel item"><input type="text" data-f="name" data-n="${n}" value="${esc(it.name)}" placeholder="Contoh: dada ayam goreng" aria-label="Nama makanan" maxlength="80">
+    ${draft.items.map((it, n) => `<div class="panel item"><input type="text" data-f="name" data-n="${n}" value="${esc(it.name)}" placeholder="Contoh: dada ayam goreng" aria-label="Nama makanan" maxlength="80" autocomplete="off"><div class="chips sug" data-sug="${n}">${sugBox(it, n)}</div>
       <div class="row"><input type="text" inputmode="decimal" data-f="qty" data-n="${n}" value="${esc(it.qty)}" placeholder="Jumlah" aria-label="Jumlah" maxlength="8">
       <select data-f="unit" data-n="${n}" aria-label="Satuan">${UNITS.map(u => `<option ${u === it.unit ? 'selected' : ''}>${u}</option>`).join('')}</select>
       ${draft.items.length > 1 ? btn('delItem', '✕', 'danger x', n) : ''}</div>${giziField(it, n)}</div>`).join('')}
@@ -125,7 +125,7 @@ const MEAL_DO = {
   saveMeal: async () => {
     const items = draft.items.map(i => ({ ...i, name: i.name.trim(), qty: i.qty.trim() })).filter(i => i.name);
     if (!items.length) { toast('Isi nama makanannya dulu'); return; }
-    const meal = { ...draft, items, note: draft.note.trim() };
+    const meal = { ...draft, items: items.map(freeze), note: draft.note.trim() };
     try { await store('readwrite', s => s.put(meal)); } catch { toast('Gagal menyimpan. Ruang HP mungkin penuh.'); return; }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     meals.push(meal); setDraft(null); DO.tab('meals'); toast('Makanan tersimpan');
