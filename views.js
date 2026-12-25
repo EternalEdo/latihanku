@@ -1,5 +1,5 @@
 // Semua tampilan. Memakai data, cur, pick, dan lainnya dari app.js saat dipanggil.
-const TABS = [['home', '🏋️', 'Latihan'], ['meals', '🍱', 'Makan'], ['results', '📊', 'Hasil'], ['stages', '🎯', 'Tahap']];
+const TABS = [['home', '🏋️', 'Latihan'], ['meals', '🍱', 'Makan'], ['recipes', '🍳', 'Resep'], ['results', '📊', 'Hasil'], ['stages', '🎯', 'Tahap']];
 const INFO = { A: ['L-sit dan tarik', 'L-sit, pull up, front lever'], B: ['Handstand dan dorong', 'Handstand, pike, push up'] };
 const SLEEP = [[4, '4 jam'], [5, '5 jam'], [6, '6 jam'], [7, '7 jam'], [8, '8 jam'], [9, '9+ jam']];
 const SHOULDER = [[0, 'Tidak pegal'], [2, 'Sedikit pegal'], [5, 'Pegal sekali'], [8, 'Nyeri']];
