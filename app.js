@@ -3,7 +3,7 @@ const KEY = 'latihanku-v1', CUR = 'latihanku-sesi';
 const TESTS = ['push', 'pull', 'pike', 'lsit', 'lever'];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-let data = L.clean(read(KEY)) || { logs: [], tests: [], cardio: [], body: [], stages: {} };
+let data = L.clean(read(KEY)) || { logs: [], tests: [], cardio: [], body: [], sleep: [], sleepSet: { wake: null, need: 8 }, stages: {} };
 let cur = read(CUR), tab = 'home', pick = null, armed = null;
 let short = false, open = null; // pilihan durasi dan gerakan yang sedang dibuka
 // Halaman sempat tertutup saat menahan: ulangi set itu, jangan catat detik yang salah.
@@ -46,8 +46,8 @@ function render() {
   const s = cur && cur.steps[cur.i];
   document.body.className = cur ? `work ${s && cur.phase !== 'ready' ? cur.phase : ''}` : '';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(cur ? document.body : document.getElementById('top')).backgroundColor;
-  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, dokeh: dokehPage, cardio: cardioPage, body: bodyPage }[tab]();
-  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (['test', 'body'].includes(tab) && k === 'results') || (['meal', 'recipes', 'recipe', 'dokeh'].includes(tab) && k === 'meals') || (tab === 'cardio' && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
+  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, dokeh: dokehPage, cardio: cardioPage, body: bodyPage, sleep: sleepPage }[tab]();
+  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (['test', 'body', 'sleep'].includes(tab) && k === 'results') || (['meal', 'recipes', 'recipe', 'dokeh'].includes(tab) && k === 'meals') || (tab === 'cardio' && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
   tick();
 }
 
@@ -147,6 +147,7 @@ const DO = {
   ...CARDIO_DO,
   ...FOOD_DO,
   ...BODY_DO,
+  ...SLEEP_DO,
   ...HIST_DO,
   tab: k => { if (k !== 'results') fresh = []; tab = k; armed = null; open = null; render(); scrollTo(0, 0); },
   start: () => begin(),
@@ -202,8 +203,8 @@ const DO = {
     if (!Object.keys(max).length) { toast('Isi minimal satu hasil'); return; }
     data.tests.push({ date: L.dateKey(), max }); save(); DO.tab('results'); toast('Tes tersimpan');
   },
-  copy: () => copy(L.report(data, L.dateKey()) + mealReport()),
-  share: () => navigator.share({ text: L.report(data, L.dateKey()) + mealReport() }).catch(() => {}),
+  copy: () => copy(L.report(data, L.dateKey()) + sleepReport() + mealReport()),
+  share: () => navigator.share({ text: L.report(data, L.dateKey()) + sleepReport() + mealReport() }).catch(() => {}),
   backup: () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(backupData())], { type: 'application/json' }));
@@ -227,6 +228,9 @@ document.addEventListener('change', async e => {
   for (const k in d.stages) data.stages[k] = Math.max(data.stages[k] || 0, d.stages[k]);
   const days = new Set(data.body.map(b => b.date));
   data.body = data.body.concat(d.body.filter(b => !days.has(b.date))).sort(L.byDate);
+  const slept = new Set(data.sleep.map(x => x.date));
+  data.sleep = data.sleep.concat(d.sleep.filter(x => !slept.has(x.date))).sort(L.byDate);
+  if (!data.sleepSet.wake) data.sleepSet = d.sleepSet;
   save();
   try { await restoreExtra(raw); } catch { render(); toast('Latihan pulih, tapi catatan makan gagal'); return; }
   render(); toast('Cadangan digabungkan');

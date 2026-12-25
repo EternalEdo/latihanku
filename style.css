@@ -142,7 +142,7 @@ body.work #toast{bottom:auto;top:calc(24px + env(safe-area-inset-top))}
 .file{display:grid;place-items:center;margin:0;cursor:pointer;position:relative}
 .file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .file:focus-within{outline:3px solid var(--focus);outline-offset:2px}
-input[type=text],input[type=date],select{width:100%;min-width:0;min-height:52px;border:1px solid var(--muted);border-radius:10px;padding:10px 13px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=text],input[type=date],input[type=time],select{width:100%;min-width:0;min-height:52px;border:1px solid var(--muted);border-radius:10px;padding:10px 13px;background:var(--bg);color:var(--ink);font:inherit}
 .item .row{margin-top:10px}
 .btn.x{flex:0 0 52px;padding:0}
 
@@ -186,7 +186,7 @@ summary{padding:14px 0;font-weight:600;cursor:pointer}
 a{color:var(--accent)}
 
 /* Hasil dan riwayat */
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:18px}
 .seg .pick{min-height:48px;padding:6px 2px;text-align:center;font-size:15px;font-weight:600}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 .panel{margin:0;padding:12px}
@@ -201,3 +201,12 @@ a{color:var(--accent)}
 .badges li>span{font-size:26px;width:34px;text-align:center}
 .badges small{display:block;color:var(--muted);font-size:15px}
 .badges .locked{color:var(--muted)}
+
+.srow{display:grid;grid-template-columns:38px 1fr 62px;gap:8px;align-items:center;margin:7px 0;font-size:15px}
+.srow b{text-align:right}
+.sax{display:flex;justify-content:space-between;font-size:13px}
+.strack{position:relative;height:18px;background:var(--panel2);border-radius:6px}
+.strack i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+.strack i.mid{background:var(--focus)}
+.strack i.low{background:var(--bad)}
+.strack u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}

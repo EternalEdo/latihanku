@@ -166,6 +166,27 @@ const Logic = (() => {
     }
     return out.join('\n');
   }
+  /* Tidur: jam dihitung sebagai menit sejak pukul 12.00, supaya melewati tengah malam tidak jadi masalah. */
+  const mins = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+  const rel = t => (mins(t) + 720) % 1440;
+  const sleepDur = x => (mins(x.wake) - mins(x.bed) + 1440) % 1440;
+  function sleepStats(list, today, set) {
+    const mid = a => { const s = [...a].sort((x, y) => x - y), n = s.length >> 1; return s.length % 2 ? s[n] : (s[n - 1] + s[n]) / 2; };
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const all = list.map(x => (x.bed ? { ...x, dur: sleepDur(x), from: rel(x.bed), to: rel(x.bed) + sleepDur(x) } : { ...x, dur: 0 }));
+    const within = n => all.filter(x => x.dur && apart(x.date, today) >= 0 && apart(x.date, today) < n), nights = within(14), week = within(7);
+    const out = { today: all.find(x => x.date === today) || null, nights, week, avg: 0, debt: 0, hit: 0 };
+    if (week.length) {
+      out.avg = avg(week.map(x => x.dur + x.nap));
+      out.debt = Math.max(0, week.reduce((a, x) => a + set.need * 60 - x.dur - x.nap, 0));
+      if (set.wake) out.hit = week.filter(x => { const d = Math.abs(mins(x.wake) - mins(set.wake)); return Math.min(d, 1440 - d) <= 30; }).length;
+    }
+    if (nights.length) {
+      out.bed = mid(nights.map(x => x.from)); out.wake = mid(nights.map(x => x.to));
+      out.bedOff = avg(nights.map(x => Math.abs(x.from - out.bed))); out.wakeOff = avg(nights.map(x => Math.abs(x.to - out.wake)));
+    }
+    return out;
+  }
   function clean(d) { // terima hanya data yang bentuknya benar
     const num = v => typeof v === 'number' && isFinite(v) && v >= 0;
     const date = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
@@ -180,8 +201,14 @@ const Logic = (() => {
     const cardio = (Array.isArray(d.cardio) ? d.cardio : []).filter(c => c && date(c.date) && num(c.min) && c.min > 0 && c.kind).map(c => ({
       id: String(c.id), date: c.date, kind: String(c.kind).slice(0, 40), min: c.min, km: num(c.km) && c.km > 0 ? c.km : null, note: String(c.note || '').slice(0, 300) }));
     const body = (Array.isArray(d.body) ? d.body : []).filter(b => b && date(b.date) && (num(b.kg) || num(b.waist) || num(b.reach))).map(b => ({ id: String(b.id), date: b.date, kg: num(b.kg) ? b.kg : null, waist: num(b.waist) ? b.waist : null, reach: num(b.reach) ? b.reach : null }));
-    return { logs, tests, cardio, body, stages: pick(d.stages) };
+    const clock = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+    const sleep = (Array.isArray(d.sleep) ? d.sleep : []).filter(x => x && date(x.date) && (clock(x.bed) && clock(x.wake) || num(x.nap) && x.nap > 0)).map(x => {
+      const ok = clock(x.bed) && clock(x.wake);
+      return { id: String(x.id), date: x.date, bed: ok ? x.bed : null, wake: ok ? x.wake : null, nap: num(x.nap) ? x.nap : 0, q: [1, 2, 3].includes(x.q) ? x.q : null };
+    });
+    const aim = d.sleepSet || {}, sleepSet = { wake: clock(aim.wake) ? aim.wake : null, need: num(aim.need) && aim.need >= 7 && aim.need <= 9 ? aim.need : 8 };
+    return { logs, tests, cardio, body, sleep, sleepSet, stages: pick(d.stages) };
   }
-  return { TRACKS, BASE, build, nextType, daysSince, weekCount, streak, apart, best, flexWeek, FLEX, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
+  return { TRACKS, BASE, build, nextType, daysSince, weekCount, streak, apart, best, flexWeek, FLEX, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek, mins, rel, sleepDur, sleepStats };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

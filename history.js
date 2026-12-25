@@ -1,11 +1,11 @@
-// Halaman Hasil (dibagi empat) dan riwayat per tanggal. Tekan tanggal untuk melihat isinya.
-const VIEWS = [['latihan', 'Latihan'], ['lentur', 'Lentur'], ['badan', 'Badan'], ['riwayat', 'Riwayat']];
-const HIST = [['latihan', '🏋️', 'Latihan'], ['makan', '🍱', 'Makan'], ['kardio', '🏃', 'Kardio'], ['lentur', '🧘', 'Peregangan']];
+// Halaman Hasil (dibagi lima) dan riwayat per tanggal. Tekan tanggal untuk melihat isinya.
+const VIEWS = [['latihan', 'Latihan'], ['lentur', 'Lentur'], ['badan', 'Badan'], ['tidur', 'Tidur'], ['riwayat', 'Riwayat']];
+const HIST = [['latihan', '🏋️', 'Latihan'], ['makan', '🍱', 'Makan'], ['kardio', '🏃', 'Kardio'], ['lentur', '🧘', 'Peregangan'], ['tidur', '😴', 'Tidur']];
 const BACKUP = 'latihanku-cadangan';
 let view = 'latihan', hist = 'latihan', histDay = null, histMax = 30;
 
 function results() {
-  const body = { latihan: strengthView, lentur: () => flexBox() + btn('startFlex', 'Mulai Kelenturan →', 'pri big'), badan: bodyResults, riwayat: historyView }[view]();
+  const body = { latihan: strengthView, lentur: () => flexBox() + btn('startFlex', 'Mulai Kelenturan →', 'pri big'), badan: bodyResults, tidur: sleepView, riwayat: historyView }[view]();
   return `<div class="seg" role="group" aria-label="Bagian hasil">${VIEWS.map(([k, n]) => `<button class="pick" data-do="view" data-k="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>${freshBox()}${body}`;
 }
 function strengthView() {
@@ -30,7 +30,7 @@ function strengthView() {
     <p class="muted under">Tes ulang setiap 4 minggu. Titik awal: 20 Desember 2026.</p>
     <h3>📈 Set terbaik tiap sesi</h3>${charts ? `<div class="grid2">${charts}</div>` : '<div class="box">Grafik muncul setelah latihan pertamamu tersimpan.</div>'}
     ${cardioResults()}
-    <h3>💾 Cadangan</h3><p class="muted">Semua data hanya tersimpan di perangkat ini. Cadangan berisi latihan, kardio, badan, ukuran ayam, dan catatan makan. Foto makanan tidak ikut, jadi kirim ke laptop.</p>
+    <h3>💾 Cadangan</h3><p class="muted">Semua data hanya tersimpan di perangkat ini. Cadangan berisi latihan, kardio, badan, tidur, ukuran ayam, dan catatan makan. Foto makanan tidak ikut, jadi kirim ke laptop.</p>
     <p class="muted">${read(BACKUP) ? `Terakhir disimpan ${nice(read(BACKUP))}.` : 'Belum pernah disimpan.'}</p>
     <div class="row">${btn('backup', 'Simpan')}${btn('restore', 'Pulihkan')}</div><input type="file" id="file" accept=".json,application/json" hidden>`;
 }
@@ -46,6 +46,7 @@ const uniq = a => [...new Set(a)].join(', ');
 const HIST_OF = { // daftar, ringkasan satu hari, isi satu hari
   latihan: { list: () => data.logs.filter(l => l.type !== 'F'), sum: a => uniq(a.map(l => (l.solo ? 'Satu gerakan' : sesi(l.type)))), card: logCard },
   lentur: { list: () => data.logs.filter(l => l.type === 'F'), sum: a => `${mnt(a.reduce((x, l) => x + Object.values(l.sets).flat().reduce((p, q) => p + q, 0), 0) / 60)} menit menahan`, card: logCard },
+  tidur: { list: () => data.sleep, sum: a => [a[0].bed ? `${jam(L.mins(a[0].bed))} - ${jam(L.mins(a[0].wake))} · ${lama(L.sleepDur(a[0]))}` : '', a[0].nap ? `siang ${lama(a[0].nap)}` : ''].filter(Boolean).join(' · '), card: sleepCard },
   kardio: { list: () => data.cardio, sum: a => a.map(c => `${esc(c.kind)} ${L.dec(c.min)} menit${c.km ? `, ${L.dist(c)}` : ''}`).join(' · '), card: cardioCard },
   makan: { list: () => meals, sum: a => { const t = sumGizi(a); return `${a.length} makanan · ${Math.round(t.prot)} g protein · ${kcalText(t.kcal)} kkal`; }, card: mealCard, foot: d => btn('sendDay', 'Kirim ulang tanggal ini ke laptop', 'wide', d) },
 };
@@ -65,7 +66,7 @@ function historyView() {
 
 /* ---------- Pengingat cadangan ---------- */
 function backupNote() {
-  const dates = [data.logs, data.cardio, data.body, meals].flat().map(x => x.date).sort();
+  const dates = [data.logs, data.cardio, data.body, data.sleep, meals].flat().map(x => x.date).sort();
   if (!dates.length) return '';
   const last = read(BACKUP), days = L.apart(last || dates[0], L.dateKey());
   return days >= 7 ? `<div class="box warn"><b>Simpan cadangan</b>${last ? `Terakhir ${days} hari lalu.` : 'Datamu belum pernah dicadangkan.'} Kalau data browser terhapus, riwayatmu ikut hilang.${btn('backup', 'Simpan cadangan', 'wide')}</div>` : '';

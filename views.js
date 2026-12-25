@@ -32,6 +32,7 @@ function home() {
     ${upsBox(ups)}
     ${backupNote()}
     ${type === 'F' ? flexBox() : ''}
+    ${sleepHome()}
     ${cardioHome()}
     <h3>📋 Isi latihan</h3><p class="muted">Tekan gerakan untuk melihat caranya.</p>
     <div class="opts">${steps.map((s, i) => {
@@ -79,6 +80,7 @@ function work() {
   const s = cur.steps[cur.i];
   const top = `<div class="prog"><i style="width:${cur.i / cur.steps.length * 100}%"></i></div>`;
   const choice = (name, list) => `<div class="cards three">${list.map(([v, text]) => `<button class="pick" data-do="fin" data-k="${name}:${v}" aria-pressed="${!!cur.fin && cur.fin[name] === v}">${text}</button>`).join('')}</div>`;
+  if (!s && (!cur.fin || cur.fin.sleep == null) && sleepHours()) cur.fin = { ...cur.fin, sleep: sleepHours() }; // sudah dicatat di menu Tidur
   if (!s) return `${top}<span class="tag">Selesai</span><h2>Kerja bagus!</h2><p class="lead">Catat kondisimu sebentar.</p>
     <h3 class="lbl">Tidur semalam</h3>${choice('sleep', SLEEP)}
     <h3 class="lbl">Kondisi bahu sekarang</h3>${choice('shoulder', SHOULDER).replace('three', '')}

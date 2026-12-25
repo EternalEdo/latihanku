@@ -14,6 +14,11 @@ const BADGES = (() => {
     ['🧘', 'Semua otot lentur 5 menit seminggu', d => (d.logs.find(l => l.type === 'F' && L.flexWeek(d.logs.filter(x => x.date <= l.date), l.date).every(x => x.min >= L.FLEX.enough)) || {}).date],
     ['🏃', 'Lari 5 km', d => (d.cardio.find(c => c.kind === 'Lari' && c.km >= 5) || {}).date],
     ['🦶', 'Jari menyentuh ujung kaki', d => (d.body.find(b => b.reach === 0) || {}).date],
+    ['⏰', 'Bangun di jam yang sama 7 hari', d => (d.sleep.find((x, i) => {
+      const w = d.sleep.slice(i - 6, i + 1);
+      if (i < 6 || w.some(y => !y.wake) || L.apart(w[0].date, x.date) !== 6) return false;
+      const m = w.map(y => L.mins(y.wake)); return Math.max(...m) - Math.min(...m) <= 60;
+    }) || {}).date],
     ['✊', 'Push up 20 rep', rep('push', 20)],
     ['🧗', 'Pull up 10 rep', rep('pull', 10)],
     ['🧱', 'Handstand dinding 30 detik', set('handstand', (a, s) => s === 2 && Math.max(...a) >= 30)],
