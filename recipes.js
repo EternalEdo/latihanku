@@ -26,7 +26,48 @@ const RECIPES = [{
     '<b>Selesaikan.</b> Masukkan bagian hijau bawang daun, aduk 30 detik, cicipi, lalu angkat.',
   ],
   tip: 'Tahu kuning biasanya sudah asin. Cicipi dulu sebelum menambah garam.',
+  keep: '2-3 hari di kulkas. Tahunya bisa sedikit berair.',
   gizi: [['Tempe', 241, 24, 10, 13.5], ['Tahu kuning', 120, 13.5, 3, 7], ['Telur', 144, 12.5, 1, 10], ['Minyak, bumbu', 105, 1, 6, 9]],
+}, {
+  id: 'tempe-kecap-telur-dadar', icon: '🍛', name: 'Tempe kecap telur dadar', time: '± 15 menit', priced: 'Desember 2026',
+  buy: [
+    { name: 'Tempe', qty: 150, unit: 'g', pack: 300, label: 'papan', price: 5000, prep: 'iris tipis' },
+    { name: 'Telur ayam', qty: 2, unit: 'butir', pack: 4, label: 'x ¼ kg', price: 8500, prep: 'kocok dengan sejumput garam' },
+    { name: 'Bawang putih', qty: 2, unit: 'siung', pack: 10, label: 'bonggol', price: 3000, prep: 'cincang' },
+    { name: 'Cengek (opsional)', qty: 2, unit: 'buah', pack: 15, label: 'x 30 g', price: 3500, prep: 'iris serong' },
+  ],
+  pantry: [
+    { name: 'Minyak goreng', qty: 3, unit: 'sdt' }, { name: 'Kecap manis', qty: 1, unit: 'sdm' }, { name: 'Air', qty: 3, unit: 'sdm' },
+    { name: 'Garam', qty: 1, unit: 'jumput' }, { name: 'Lada bubuk', qty: 1, unit: 'jumput' },
+  ],
+  pantryCost: 1000,
+  steps: [
+    '<b>Dadar telur.</b> Panaskan sekitar ⅓ bagian minyak di api sedang. Tuang telur, masak sampai kedua sisinya matang, lalu angkat.',
+    '<b>Masak tempe.</b> Tuang sisa minyak di wajan yang sama. Masak tempe 4-5 menit sambil dibalik sampai kecokelatan.',
+    '<b>Tumis bumbu.</b> Masukkan bawang putih dan cengek, aduk sekitar 30 detik sampai harum.',
+    '<b>Beri kecap.</b> Tuang kecap manis, air, dan lada. Aduk sampai air menyusut dan bumbunya menempel.',
+    '<b>Sajikan</b> tempe kecap dengan telur dadar di atasnya.',
+  ],
+  tip: 'Kecap manis mudah gosong. Kecilkan api sebelum menuangnya.',
+  keep: 'Tempe kecap 3-4 hari di kulkas, dalam wadah tertutup. Telurnya dadar baru saja saat mau makan.',
+  gizi: [['Tempe', 290, 29, 12, 16], ['Telur', 144, 12.5, 1, 10], ['Minyak', 120, 0, 0, 13.5], ['Kecap, bumbu', 50, 1, 12, 0]],
+}, {
+  id: 'dadar-tahu-tebal', icon: '🥚', name: 'Dadar tahu tebal', time: '± 10 menit', priced: 'Desember 2026',
+  buy: [
+    { name: 'Tahu kuning', qty: 150, unit: 'g', pack: 400, label: 'bungkus', price: 5000, prep: 'hancurkan, peras airnya' },
+    { name: 'Telur ayam', qty: 3, unit: 'butir', pack: 4, label: 'x ¼ kg', price: 8500, prep: 'kocok' },
+    { name: 'Bawang daun (opsional)', qty: 1, unit: 'batang', pack: 3, label: 'ikat kecil', price: 2000, prep: 'iris tipis' },
+  ],
+  pantry: [{ name: 'Minyak goreng', qty: 2, unit: 'sdt' }, { name: 'Garam', qty: 1, unit: 'jumput' }, { name: 'Lada bubuk', qty: 1, unit: 'jumput' }],
+  pantryCost: 500,
+  steps: [
+    '<b>Campur.</b> Aduk tahu, telur, bawang daun, garam, dan lada sampai rata.',
+    '<b>Masak pelan.</b> Panaskan minyak di api kecil. Tuang adonan, tutup, lalu masak sekitar 5 menit sampai atasnya hampir set.',
+    '<b>Balik.</b> Pakai bantuan piring supaya tidak hancur. Masak 2 menit lagi sampai tengahnya matang.',
+  ],
+  tip: 'Peras tahu sampai cukup kering supaya dadarnya tidak mudah pecah. Lebih dari 1 porsi? Masak satu per satu.',
+  keep: '2-3 hari di kulkas, dalam wadah tertutup. Panaskan sampai beruap sebelum dimakan.',
+  gizi: [['Tahu kuning', 120, 13.5, 3, 7], ['Telur', 216, 19, 1, 15], ['Minyak, bumbu', 90, 0.5, 2, 9]],
 }];
 const RICE = { kcal: [130, 2.7, 28, 0.3], raw: 0.41, price: 15 }; // gizi per 100 g nasi, gram beras per gram nasi, rupiah per gram beras
 const RICE_PICK = [[400, 'Libur · 2x makan'], [250, 'Kampus · 3x makan'], [0, 'Tanpa nasi']];
@@ -75,6 +116,7 @@ function recipePage() {
 
     <h3>👨‍🍳 Cara masak</h3><ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
     ${r.tip ? `<div class="box tip"><b>Tips</b>${r.tip}</div>` : ''}
+    ${r.keep ? `<div class="box focus"><b>Tahan berapa lama?</b>${r.keep}</div>` : ''}
 
     <h3>📊 Rincian gizi 1 porsi</h3>
     <table class="tight-t"><tr><th>Bahan</th><th>kkal</th><th>Prot</th><th>Karbo</th><th>Lemak</th></tr>
