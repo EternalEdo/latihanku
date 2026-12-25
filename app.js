@@ -20,7 +20,7 @@ function put(k, v) {
     return true;
   } catch { toast('Gagal menyimpan. Salin hasilmu dulu.'); return false; }
 }
-const save = () => put(KEY, data), keep = () => put(CUR, cur);
+const save = () => { const ok = put(KEY, data); checkBadges(); return ok; }, keep = () => put(CUR, cur);
 const nice = key => new Date(key + 'T12:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /* ---------- Suara, getar, layar tetap menyala ---------- */
@@ -148,7 +148,7 @@ const DO = {
   ...FOOD_DO,
   ...BODY_DO,
   ...HIST_DO,
-  tab: k => { tab = k; armed = null; open = null; render(); scrollTo(0, 0); },
+  tab: k => { if (k !== 'results') fresh = []; tab = k; armed = null; open = null; render(); scrollTo(0, 0); },
   start: () => begin(),
   solo: k => begin(k),
   type: k => { pick = k; open = null; render(); },
@@ -231,6 +231,7 @@ document.addEventListener('change', async e => {
   try { await restoreExtra(raw); } catch { render(); toast('Latihan pulih, tapi catatan makan gagal'); return; }
   render(); toast('Cadangan digabungkan');
 });
+checkBadges();
 if (!cur) { draft = read(DRAFT); if (draft) { draft.photo = null; tab = 'meal'; } } // lanjutkan isian yang belum disimpan
 render();
 store('readonly', s => s.getAll()).then(list => { meals = list; if (!cur && tab !== 'meal') render(); }).catch(() => toast('Penyimpanan makanan tidak tersedia'));

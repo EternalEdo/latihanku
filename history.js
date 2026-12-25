@@ -6,7 +6,7 @@ let view = 'latihan', hist = 'latihan', histDay = null, histMax = 30;
 
 function results() {
   const body = { latihan: strengthView, lentur: () => flexBox() + btn('startFlex', 'Mulai Kelenturan →', 'pri big'), badan: bodyResults, riwayat: historyView }[view]();
-  return `<div class="seg" role="group" aria-label="Bagian hasil">${VIEWS.map(([k, n]) => `<button class="pick" data-do="view" data-k="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>${body}`;
+  return `<div class="seg" role="group" aria-label="Bagian hasil">${VIEWS.map(([k, n]) => `<button class="pick" data-do="view" data-k="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>${freshBox()}${body}`;
 }
 function strengthView() {
   const t = L.totals(data.logs);
@@ -25,6 +25,7 @@ function strengthView() {
   return `<section class="hero"><span class="tag">Total</span><h2>Perkembanganmu</h2>
       <div class="stats"><div><b>${t.sessions}</b>sesi</div><div><b>${t.reps}</b>rep</div><div><b>${t.secs}</b>detik</div></div>
       ${btn('copy', 'Salin hasil untuk Claude', 'pri big')}${navigator.share ? btn('share', 'Bagikan lewat WhatsApp', 'wide') : ''}</section>
+    ${badgesBox()}
     <h3>💪 Kemampuan maksimal</h3><table>${max}</table>${btn('tab', 'Catat tes maksimal', 'wide', 'test')}
     <p class="muted under">Tes ulang setiap 4 minggu. Titik awal: 20 Desember 2026.</p>
     <h3>📈 Set terbaik tiap sesi</h3>${charts ? `<div class="grid2">${charts}</div>` : '<div class="box">Grafik muncul setelah latihan pertamamu tersimpan.</div>'}
@@ -76,7 +77,7 @@ function upsBox(ups) { // paling banyak dua saran sekaligus
     ${ups.length > 2 ? `<p class="muted">${ups.length - 2} gerakan lain juga siap. Lihat nanti di tab Tahap.</p>` : ''}</div>`;
 }
 const HIST_DO = {
-  view: k => { view = k; armed = null; render(); scrollTo(0, 0); },
+  view: k => { fresh = []; view = k; armed = null; render(); scrollTo(0, 0); },
   hist: k => { hist = k; histDay = null; histMax = 30; armed = null; render(); },
   histDay: d => { histDay = histDay === d ? null : d; armed = null; render(); },
   histMore: () => { histMax += 30; render(); },

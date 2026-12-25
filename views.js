@@ -23,6 +23,7 @@ function home() {
       <h2>${INFO[type][0]}</h2>
       <div class="prog"><i style="width:${Math.min(1, type === 'F' ? lentur / 4 : week / 3) * 100}%"></i></div>
       <p class="muted">${type === 'F' ? `${lentur} dari 3-4x kelenturan minggu ini` : `${week} dari 2-3 sesi minggu ini`}</p>
+      ${type === 'F' ? '' : streakLine()}
       ${note ? `<div class="box warn">${note}</div>` : ''}
       <h3 class="lbl">Pilih sesi</h3><div class="cards">${['A', 'B'].map(t => card('type', t, `Sesi ${t}${t === next ? ' · giliran' : ''}`, INFO[t][1], t === type)).join('')}</div>
       <div class="cards one">${card('type', 'F', '🧘 Kelenturan', INFO.F[1], type === 'F')}</div>

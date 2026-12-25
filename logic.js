@@ -77,6 +77,14 @@ const Logic = (() => {
     const n = dayNum(today), monday = n - ((n + 3) % 7);
     return (flex ? logs.filter(l => l.type === 'F' && !l.solo) : full(logs)).filter(l => dayNum(l.date) >= monday && dayNum(l.date) <= n).length;
   }
+  // Runtun: minggu berturut-turut dengan minimal 2 sesi A/B. Minggu berjalan tidak memutus runtun.
+  function streak(logs, today) {
+    const week = n => Math.floor((n + 3) / 7), count = {}, w = week(dayNum(today));
+    for (const l of full(logs)) { const k = week(dayNum(l.date)); count[k] = (count[k] || 0) + 1; }
+    let weeks = count[w] >= 2 ? 1 : 0;
+    for (let k = w - 1; count[k] >= 2; k--) weeks++;
+    return { weeks, now: count[w] || 0 };
+  }
   // Patokan per kelompok otot per minggu: Ingram dkk. 2025 (manfaat maksimal di 10 menit), Thomas dkk. 2018 (minimal 5 menit).
   const FLEX = { enough: 5, max: 10 };
   function flexWeek(logs, today, back = 0) { // menit per otot; untuk kiri dan kanan dipakai sisi yang paling sedikit
@@ -174,6 +182,6 @@ const Logic = (() => {
     const body = (Array.isArray(d.body) ? d.body : []).filter(b => b && date(b.date) && (num(b.kg) || num(b.waist) || num(b.reach))).map(b => ({ id: String(b.id), date: b.date, kg: num(b.kg) ? b.kg : null, waist: num(b.waist) ? b.waist : null, reach: num(b.reach) ? b.reach : null }));
     return { logs, tests, cardio, body, stages: pick(d.stages) };
   }
-  return { TRACKS, BASE, build, nextType, daysSince, weekCount, apart, best, flexWeek, FLEX, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
+  return { TRACKS, BASE, build, nextType, daysSince, weekCount, streak, apart, best, flexWeek, FLEX, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

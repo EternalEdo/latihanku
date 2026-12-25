@@ -194,3 +194,9 @@ a{color:var(--accent)}
 .uprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:600}
 .more .panel{background:var(--panel2)}
 .btn.small.sel{background:var(--focus)}
+.streak{margin:0 0 4px}
+.badges{list-style:none;margin:0;padding:0}
+.badges li{display:flex;gap:14px;align-items:center;padding:7px 0;line-height:1.3}
+.badges li>span{font-size:26px;width:34px;text-align:center}
+.badges small{display:block;color:var(--muted);font-size:15px}
+.badges .locked{color:var(--muted)}
