@@ -1,5 +1,5 @@
 // Semua tampilan. Memakai data, cur, pick, dan lainnya dari app.js saat dipanggil.
-const TABS = [['home', '🏋️', 'Latihan'], ['meals', '🍱', 'Makan'], ['recipes', '🍳', 'Resep'], ['results', '📊', 'Hasil'], ['stages', '🎯', 'Tahap']];
+const TABS = [['home', '🏋️', 'Latihan'], ['meals', '🍱', 'Makan'], ['results', '📊', 'Hasil'], ['stages', '🎯', 'Tahap']];
 const INFO = { A: ['L-sit dan tarik', 'L-sit, pull up, front lever'], B: ['Handstand dan dorong', 'Handstand, pike, push up'] };
 const SLEEP = [[4, '4 jam'], [5, '5 jam'], [6, '6 jam'], [7, '7 jam'], [8, '8 jam'], [9, '9+ jam']];
 const SHOULDER = [[0, 'Tidak pegal'], [2, 'Sedikit pegal'], [5, 'Pegal sekali'], [8, 'Nyeri']];
@@ -58,9 +58,10 @@ function results() {
     <h3>💪 Kemampuan maksimal</h3><table>${max}</table>${btn('tab', 'Catat tes maksimal', 'wide', 'test')}
     <p class="muted">Tes ulang setiap 4 minggu. Titik awal: 20 Desember 2026.</p>
     <h3>📈 Set terbaik tiap sesi</h3>${charts || '<div class="box">Grafik muncul setelah latihan pertamamu tersimpan.</div>'}
+    ${bodyResults()}
     ${cardioResults()}
     <h3>🗓️ Riwayat latihan</h3>${history || '<div class="box">Belum ada latihan.</div>'}
-    <h3>💾 Cadangan</h3><p class="muted">Data latihan hanya tersimpan di perangkat ini. Foto makanan tidak ikut dalam cadangan ini, jadi kirim ke laptop.</p>
+    <h3>💾 Cadangan</h3><p class="muted">Semua data hanya tersimpan di perangkat ini. Cadangan berisi latihan, kardio, badan, ukuran ayam, dan catatan makan. Foto makanan tidak ikut, jadi kirim ke laptop.</p>
     <div class="row">${btn('backup', 'Simpan')}${btn('restore', 'Pulihkan')}</div><input type="file" id="file" accept=".json,application/json" hidden>`;
 }
 function stagesPage() {

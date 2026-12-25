@@ -101,7 +101,7 @@ const giziTable = (rows, total) => `<table class="tight-t"><tr><th>Bahan</th><th
 const packs = (b, n) => Math.ceil(b.qty * n / b.pack);
 
 function recipesPage() {
-  return `<span class="tag">Resep</span><h2>Mau masak apa?</h2><p class="lead">Tekan menu untuk melihat belanjaan, cara masak, dan gizinya.</p>
+  return `${btn('tab', '← Makan', 'small', 'meals')}<br><br><span class="tag">Resep</span><h2>Mau masak apa?</h2><p class="lead">Tekan menu untuk melihat belanjaan, cara masak, dan gizinya.</p>
     ${RECIPES.map(r => {
       const t = nutrition(r, 0).total;
       return `<button class="pick dish" data-do="recipe" data-k="${r.id}"><span class="dish-i">${r.icon}</span><span><strong>${r.name}</strong><small>${Math.round(t[0])} kkal · ${Math.round(t[1])} g protein · ± ${rp(portionCost(r, 0))}</small><small>Per porsi, belum termasuk nasi</small></span></button>`;

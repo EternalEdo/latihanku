@@ -3,7 +3,7 @@ const KEY = 'latihanku-v1', CUR = 'latihanku-sesi';
 const TESTS = ['push', 'pull', 'pike', 'lsit', 'lever'];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-let data = L.clean(read(KEY)) || { logs: [], tests: [], cardio: [], stages: {} };
+let data = L.clean(read(KEY)) || { logs: [], tests: [], cardio: [], body: [], stages: {} };
 let cur = read(CUR), tab = 'home', pick = null, armed = null;
 let short = false, open = null; // pilihan durasi dan gerakan yang sedang dibuka
 // Halaman sempat tertutup saat menahan: ulangi set itu, jangan catat detik yang salah.
@@ -46,8 +46,8 @@ function render() {
   const s = cur && cur.steps[cur.i];
   document.body.className = cur ? `work ${s && cur.phase !== 'ready' ? cur.phase : ''}` : '';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(cur ? document.body : document.getElementById('top')).backgroundColor;
-  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, dokeh: dokehPage, cardio: cardioPage }[tab]();
-  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (tab === 'test' && k === 'results') || (tab === 'meal' && k === 'meals') || ((tab === 'recipe' || tab === 'dokeh') && k === 'recipes') || (tab === 'cardio' && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
+  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, dokeh: dokehPage, cardio: cardioPage, body: bodyPage }[tab]();
+  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (['test', 'body'].includes(tab) && k === 'results') || (['meal', 'recipes', 'recipe', 'dokeh'].includes(tab) && k === 'meals') || (tab === 'cardio' && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
   tick();
 }
 
@@ -136,6 +136,8 @@ const DO = {
   ...MEAL_DO,
   ...RECIPE_DO,
   ...CARDIO_DO,
+  ...FOOD_DO,
+  ...BODY_DO,
   tab: k => { tab = k; armed = null; open = null; render(); scrollTo(0, 0); },
   start: () => begin(),
   solo: k => begin(k),
@@ -190,11 +192,11 @@ const DO = {
     if (!Object.keys(max).length) { toast('Isi minimal satu hasil'); return; }
     data.tests.push({ date: L.dateKey(), max }); save(); DO.tab('results'); toast('Tes tersimpan');
   },
-  copy: () => copy(L.report(data, L.dateKey())),
-  share: () => navigator.share({ text: L.report(data, L.dateKey()) }).catch(() => {}),
+  copy: () => copy(L.report(data, L.dateKey()) + mealReport()),
+  share: () => navigator.share({ text: L.report(data, L.dateKey()) + mealReport() }).catch(() => {}),
   backup: () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backupData())], { type: 'application/json' }));
     a.download = `latihanku-${L.dateKey()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   },
@@ -203,8 +205,8 @@ const DO = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do](b.dataset.k); });
 document.addEventListener('change', async e => {
   if (e.target.id !== 'file' || !e.target.files[0]) return;
-  let d = null;
-  try { d = L.clean(JSON.parse(await e.target.files[0].text())); } catch { /* bukan JSON */ }
+  let d = null, raw = null;
+  try { raw = JSON.parse(await e.target.files[0].text()); d = L.clean(raw); } catch { /* bukan JSON */ }
   if (!d) { toast('Berkas cadangan tidak dikenali'); return; }
   const ids = new Set(data.logs.map(l => l.id)), seen = new Set(data.tests.map(t => JSON.stringify(t)));
   data.logs = data.logs.concat(d.logs.filter(l => !ids.has(l.id))).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
@@ -212,7 +214,11 @@ document.addEventListener('change', async e => {
   const had = new Set(data.cardio.map(c => c.id));
   data.cardio = data.cardio.concat(d.cardio.filter(c => !had.has(c.id))).sort(L.byDate);
   for (const k in d.stages) data.stages[k] = Math.max(data.stages[k] || 0, d.stages[k]);
-  save(); render(); toast('Cadangan digabungkan');
+  const days = new Set(data.body.map(b => b.date));
+  data.body = data.body.concat(d.body.filter(b => !days.has(b.date))).sort(L.byDate);
+  save();
+  try { await restoreExtra(raw); } catch { render(); toast('Latihan pulih, tapi catatan makan gagal'); return; }
+  render(); toast('Cadangan digabungkan');
 });
 if (!cur) { draft = read(DRAFT); if (draft) { draft.photo = null; tab = 'meal'; } } // lanjutkan isian yang belum disimpan
 render();

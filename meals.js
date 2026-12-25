@@ -1,6 +1,6 @@
 // Catatan makanan. Foto disimpan di perangkat (IndexedDB) dan dikirim sebagai satu berkas HTML.
 const SLOTS = [['pagi', '🌅 Pagi'], ['siang', '☀️ Siang'], ['malam', '🌙 Malam'], ['camilan', '🍌 Camilan']];
-const UNITS = ['gram', 'porsi', 'butir', 'potong', 'centong', 'sendok', 'gelas', 'ml'];
+const UNITS = ['gram', 'porsi', 'butir', 'potong', 'centong', 'sendok', 'gelas', 'ml', 'buah'];
 const DRAFT = 'latihanku-makan-draf';
 let meals = [], draft = null;
 const urls = new Map(); // id -> alamat foto sementara
@@ -34,16 +34,18 @@ function newDraft(from) {
 }
 
 function mealsPage() {
+  const gz = list => { const t = sumGizi(list); return `${Math.round(t.prot)} g protein · ${kcalText(t.kcal)} kkal`; };
   const unsent = meals.filter(m => !m.sent).length, days = [...new Set(meals.map(m => m.date))].sort().reverse();
-  const today = meals.filter(m => m.date === L.dateKey()).length;
-  return `<section class="hero"><span class="tag">Hari ini</span><h2>${today ? `${today} makanan tercatat` : 'Makan apa hari ini?'}</h2>
-      ${btn('newMeal', '📷 Tambah makanan', 'pri big')}
-      ${unsent ? btn('send', `Kirim ke laptop (${unsent} belum dikirim)`, 'wide sel') : meals.length ? '<p class="muted" style="margin:14px 0 0">✓ Semua sudah dikirim.</p>' : ''}</section>
+  const today = meals.filter(m => m.date === L.dateKey());
+  return `<section class="hero"><span class="tag">Hari ini</span><h2>${today.length ? `${today.length} makanan tercatat` : 'Makan apa hari ini?'}</h2>${dailyBox(today)}</section>
+    <div class="cards menu"><button class="pick" data-do="newMeal"><span>📷</span><strong>Foto makanan</strong><small>Catat yang dimakan</small></button>
+      <button class="pick" data-do="tab" data-k="recipes"><span>🍳</span><strong>Resep</strong><small>Masak atau beli jadi</small></button></div>
+      ${unsent ? btn('send', `Kirim ke laptop (${unsent} belum dikirim)`, 'wide sel') : meals.length ? '<p class="muted" style="margin:14px 0 0">✓ Semua sudah dikirim.</p>' : ''}
     ${days.length ? '' : '<div class="box tip"><b>Cara pakai</b>Foto makananmu, isi nama dan gramnya. Malamnya tekan Kirim ke laptop sekali saja, lalu minta Claude mengeceknya.</div>'}
-    ${days.map(d => `<h3>${nice(d)}</h3>${meals.filter(m => m.date === d).sort((a, b) => a.id - b.id).map(m => `<div class="panel">
+    ${days.map(d => `<h3>${nice(d)}</h3><p class="muted">${gz(meals.filter(m => m.date === d))}</p>${meals.filter(m => m.date === d).sort((a, b) => a.id - b.id).map(m => `<div class="panel">
       <div class="head"><span>${slotName(m.slot)} <span class="muted">${esc(m.time)}</span></span>${m.sent ? '<span class="tag">Terkirim</span>' : ''}</div>
       ${m.photo ? `<img class="food" src="${photoURL(m)}" alt="Foto ${esc(m.items[0].name)}">` : ''}
-      <p>${m.items.map(i => `${esc(i.name)} <b>${esc(amount(i))}</b>`).join('<br>')}</p>${m.note ? `<p class="muted">${esc(m.note)}</p>` : ''}
+      <p>${m.items.map(i => `${esc(i.name)} <b>${esc(amount(i))}</b>${itemGizi(i) ? `<small class="gzi">± ${giziText(itemGizi(i))}</small>` : ''}`).join('<br>')}</p>${m.note ? `<p class="muted">${esc(m.note)}</p>` : ''}
       <div class="row">${btn('again', 'Makan ini lagi', '', m.id)}${btn('delMeal', armed === m.id ? 'Tekan lagi' : 'Hapus', 'danger', m.id)}</div></div>`).join('')}
       ${btn('sendDay', 'Kirim ulang hari ini'.replace('hari ini', nice(d)), 'wide', d)}`).join('')}
     ${meals.some(m => m.sent) ? `<h3>🧹 Ruang penyimpanan</h3>${btn('cleanSent', armed === 'cleanSent' ? 'Tekan lagi untuk menghapus' : 'Hapus semua yang sudah dikirim', 'danger wide')}` : ''}`;
@@ -55,11 +57,12 @@ function mealForm() {
     <div class="row"><label class="btn file">📷 ${draft.photo ? 'Foto ulang' : 'Ambil foto'}<input type="file" accept="image/*" capture="environment" data-photo></label>
       <label class="btn file">🖼️ Galeri<input type="file" accept="image/*" data-photo></label></div>
     <h3 class="lbl">Waktu makan</h3><div class="cards">${SLOTS.map(([k, n]) => `<button class="pick" data-do="slot" data-k="${k}" aria-pressed="${draft.slot === k}">${n}</button>`).join('')}</div>
+    ${quickFoods()}
     <h3 class="lbl">Isi piring</h3>
     ${draft.items.map((it, n) => `<div class="panel item"><input type="text" data-f="name" data-n="${n}" value="${esc(it.name)}" placeholder="Contoh: dada ayam goreng" aria-label="Nama makanan" maxlength="80">
       <div class="row"><input type="text" inputmode="decimal" data-f="qty" data-n="${n}" value="${esc(it.qty)}" placeholder="Jumlah" aria-label="Jumlah" maxlength="8">
       <select data-f="unit" data-n="${n}" aria-label="Satuan">${UNITS.map(u => `<option ${u === it.unit ? 'selected' : ''}>${u}</option>`).join('')}</select>
-      ${draft.items.length > 1 ? btn('delItem', '✕', 'danger x', n) : ''}</div></div>`).join('')}
+      ${draft.items.length > 1 ? btn('delItem', '✕', 'danger x', n) : ''}</div>${giziField(it, n)}</div>`).join('')}
     ${btn('addItem', '+ Tambah isi lain', 'wide')}
     <label for="mnote">Catatan (boleh kosong)</label><textarea id="mnote" rows="2" maxlength="300" placeholder="Digoreng, habis setengah, beli di warteg">${esc(draft.note)}</textarea>
     ${btn('saveMeal', 'Simpan makanan', 'pri big')}${btn('cancelMeal', 'Batal', 'wide')}`;
@@ -76,7 +79,7 @@ const dataURL = blob => new Promise((ok, fail) => { const r = new FileReader(); 
 
 async function buildFile(list) {
   const rows = [];
-  for (const { photo, sent, ...m } of list) rows.push({ ...m, photo: photo ? await dataURL(photo) : null });
+  for (const { photo, sent, ...m } of list) rows.push({ ...m, items: m.items.map(i => ({ ...i, gizi: (itemGizi(i) || []).map(Math.round) })), photo: photo ? await dataURL(photo) : null });
   const json = JSON.stringify({ app: 'latihanku-makan', meals: rows }).replace(/</g, '\\u003c');
   const show = rows.map(m => `<section><h2>${esc(m.date)} ${esc(m.time)}, ${esc(m.slot)}</h2>${m.photo ? `<img src="${m.photo}">` : ''}<p>${m.items.map(i => `${esc(i.name)} ${esc(amount(i))}`).join('<br>')}</p><p>${esc(m.note)}</p></section>`).join('');
   const html = `<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Catatan makan</title><style>body{font:17px system-ui;max-width:600px;margin:auto;padding:16px}img{width:100%;border-radius:10px}</style>${show}<script type="application/json" id="data">${json}</` + 'script></html>';

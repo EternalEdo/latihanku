@@ -113,6 +113,10 @@ const Logic = (() => {
       out.push('', 'KARDIO');
       for (const c of data.cardio) out.push([c.date, c.kind, `${dec(c.min)} menit`, c.km ? `${dist(c)} (${pace(c)})` : '', c.note ? `catatan: ${c.note}` : ''].filter(Boolean).join(' | '));
     }
+    if (data.body && data.body.length) {
+      out.push('', 'BADAN');
+      for (const b of data.body) out.push([b.date, b.kg != null ? `${dec(b.kg)} kg` : '', b.waist != null ? `lingkar perut ${dec(b.waist)} cm` : ''].filter(Boolean).join(' | '));
+    }
     return out.join('\n');
   }
   function clean(d) { // terima hanya data yang bentuknya benar
@@ -128,7 +132,8 @@ const Logic = (() => {
     const tests = (Array.isArray(d.tests) ? d.tests : []).filter(t => t && date(t.date)).map(t => ({ date: t.date, max: pick(t.max) }));
     const cardio = (Array.isArray(d.cardio) ? d.cardio : []).filter(c => c && date(c.date) && num(c.min) && c.min > 0 && c.kind).map(c => ({
       id: String(c.id), date: c.date, kind: String(c.kind).slice(0, 40), min: c.min, km: num(c.km) && c.km > 0 ? c.km : null, note: String(c.note || '').slice(0, 300) }));
-    return { logs, tests, cardio, stages: pick(d.stages) };
+    const body = (Array.isArray(d.body) ? d.body : []).filter(b => b && date(b.date) && (num(b.kg) || num(b.waist))).map(b => ({ id: String(b.id), date: b.date, kg: num(b.kg) ? b.kg : null, waist: num(b.waist) ? b.waist : null }));
+    return { logs, tests, cardio, body, stages: pick(d.stages) };
   }
   return { TRACKS, BASE, build, nextType, daysSince, weekCount, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
 })();
