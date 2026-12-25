@@ -142,7 +142,7 @@ body.work #toast{bottom:auto;top:calc(24px + env(safe-area-inset-top))}
 .file{display:grid;place-items:center;margin:0;cursor:pointer;position:relative}
 .file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .file:focus-within{outline:3px solid var(--focus);outline-offset:2px}
-input[type=text],select{width:100%;min-width:0;min-height:52px;border:1px solid var(--muted);border-radius:10px;padding:10px 13px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=text],input[type=date],select{width:100%;min-width:0;min-height:52px;border:1px solid var(--muted);border-radius:10px;padding:10px 13px;background:var(--bg);color:var(--ink);font:inherit}
 .item .row{margin-top:10px}
 .btn.x{flex:0 0 52px;padding:0}
 

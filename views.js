@@ -26,6 +26,7 @@ function home() {
       <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', '20-25 menit', 'Lengkap', !short)}${card('short', '1', '5 menit', 'Saat lelah', short)}</div>
       ${btn('start', `Mulai Sesi ${type} →`, 'pri big')}</section>
     ${ups.map(k => `<div class="box focus"><b>${T[k].name}: siap naik tahap</b>Naik kalau semua set rapi dan bahu tidak nyeri.${btn('up', 'Naik tahap', 'sel wide', k)}</div>`).join('')}
+    ${cardioHome()}
     <h3>📋 Isi latihan</h3><p class="muted">Tekan gerakan untuk melihat caranya.</p>
     <div class="opts">${steps.map((s, i) => {
       const on = open === i, amount = s.kind === 'list' ? (short ? 'singkat' : '3-4 menit') : s.kind === 'stretch' ? '2 menit' : target(s, T[s.key].unit);
@@ -57,7 +58,8 @@ function results() {
     <h3>💪 Kemampuan maksimal</h3><table>${max}</table>${btn('tab', 'Catat tes maksimal', 'wide', 'test')}
     <p class="muted">Tes ulang setiap 4 minggu. Titik awal: 20 Desember 2026.</p>
     <h3>📈 Set terbaik tiap sesi</h3>${charts || '<div class="box">Grafik muncul setelah latihan pertamamu tersimpan.</div>'}
-    <h3>🗓️ Riwayat</h3>${history || '<div class="box">Belum ada latihan.</div>'}
+    ${cardioResults()}
+    <h3>🗓️ Riwayat latihan</h3>${history || '<div class="box">Belum ada latihan.</div>'}
     <h3>💾 Cadangan</h3><p class="muted">Data latihan hanya tersimpan di perangkat ini. Foto makanan tidak ikut dalam cadangan ini, jadi kirim ke laptop.</p>
     <div class="row">${btn('backup', 'Simpan')}${btn('restore', 'Pulihkan')}</div><input type="file" id="file" accept=".json,application/json" hidden>`;
 }

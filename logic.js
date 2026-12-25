@@ -33,7 +33,7 @@ const Logic = (() => {
   const MINI = { A: ['lsit', 'pull'], B: ['handstand', 'push'] };
   const STRETCH = {
     A: { kind: 'stretch', name: 'Peregangan hamstring', how: 'Duduk, condong ke depan dari pinggul. Tarikan ringan, jangan sampai nyeri.', secs: 120 },
-    B: { kind: 'stretch', name: 'Peregangan bahu', how: 'Tangan di dinding atau kursi, dada turun pelan. Jangan sampai nyeri.', secs: 120 },
+    B: { kind: 'stretch', name: 'Peregangan bahu', how: 'Berdiri menghadap dinding, tempelkan kedua telapak setinggi dada. Melangkah mundur, lengan tetap lurus, lalu bungkukkan badan dari pinggul seperti huruf L terbalik. Biarkan dada turun ke arah lantai sampai ketiak dan bahu terasa tertarik ringan. Tahan sambil bernapas, jangan sampai nyeri.', secs: 120 },
   };
   const BASE = { date: '2026-12-20', push: 14, pull: 5, pike: 5 };
   const DAY = 864e5;
@@ -82,6 +82,18 @@ const Logic = (() => {
     return logs.filter(l => l.sets[key] && l.sets[key].length && (TRACKS[key].strength || stageOf(l.stages, key) === i))
       .map(l => ({ date: l.date, best: Math.max(...l.sets[key]) }));
   }
+  const byDate = (a, b) => a.date.localeCompare(b.date) || a.id - b.id;
+  const dec = n => String(Math.round(n * 100) / 100).replace('.', ',');
+  const dist = c => (c.kind === 'Berenang' ? `${dec(c.km * 1000)} m` : `${dec(c.km)} km`);
+  function pace(c) { // renang per 100 m, sepeda km/jam, lainnya menit per km
+    if (c.kind === 'Sepeda') return `${dec(Math.round(c.km / c.min * 600) / 10)} km/jam`;
+    const swim = c.kind === 'Berenang', sec = Math.round(c.min * 60 / (swim ? c.km * 10 : c.km));
+    return `${Math.floor(sec / 60)}.${pad(sec % 60)} menit/${swim ? '100 m' : 'km'}`;
+  }
+  function cardioWeek(cardio, today) { // minggu dimulai Senin
+    const n = dayNum(today), monday = n - ((n + 3) % 7), w = cardio.filter(c => dayNum(c.date) >= monday && dayNum(c.date) <= n);
+    return { count: w.length, min: w.reduce((a, c) => a + c.min, 0), km: w.reduce((a, c) => a + (c.km || 0), 0) };
+  }
   function report(data, today) {
     const t = totals(data.logs), out = [`HASIL LATIHAN (${today})`];
     out.push(`Titik awal ${BASE.date}: push up ${BASE.push}, pull up ${BASE.pull}, pike push up ${BASE.pike}`);
@@ -97,6 +109,10 @@ const Logic = (() => {
       if (l.note) p.push(`catatan: ${l.note}`);
       out.push(p.join(' | '));
     }
+    if (data.cardio && data.cardio.length) {
+      out.push('', 'KARDIO');
+      for (const c of data.cardio) out.push([c.date, c.kind, `${dec(c.min)} menit`, c.km ? `${dist(c)} (${pace(c)})` : '', c.note ? `catatan: ${c.note}` : ''].filter(Boolean).join(' | '));
+    }
     return out.join('\n');
   }
   function clean(d) { // terima hanya data yang bentuknya benar
@@ -110,8 +126,10 @@ const Logic = (() => {
       sleep: num(l.sleep) ? l.sleep : null, shoulder: num(l.shoulder) ? l.shoulder : null, note: String(l.note || '').slice(0, 300),
     }));
     const tests = (Array.isArray(d.tests) ? d.tests : []).filter(t => t && date(t.date)).map(t => ({ date: t.date, max: pick(t.max) }));
-    return { logs, tests, stages: pick(d.stages) };
+    const cardio = (Array.isArray(d.cardio) ? d.cardio : []).filter(c => c && date(c.date) && num(c.min) && c.min > 0 && c.kind).map(c => ({
+      id: String(c.id), date: c.date, kind: String(c.kind).slice(0, 40), min: c.min, km: num(c.km) && c.km > 0 ? c.km : null, note: String(c.note || '').slice(0, 300) }));
+    return { logs, tests, cardio, stages: pick(d.stages) };
   }
-  return { TRACKS, BASE, build, nextType, daysSince, weekCount, readyToLevel, totals, series, report, clean, dateKey, stageOf };
+  return { TRACKS, BASE, build, nextType, daysSince, weekCount, readyToLevel, totals, series, report, clean, dateKey, stageOf, byDate, dec, dist, pace, cardioWeek };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

@@ -3,7 +3,7 @@ const KEY = 'latihanku-v1', CUR = 'latihanku-sesi';
 const TESTS = ['push', 'pull', 'pike', 'lsit', 'lever'];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-let data = L.clean(read(KEY)) || { logs: [], tests: [], stages: {} };
+let data = L.clean(read(KEY)) || { logs: [], tests: [], cardio: [], stages: {} };
 let cur = read(CUR), tab = 'home', pick = null, armed = null;
 let short = false, open = null; // pilihan durasi dan gerakan yang sedang dibuka
 // Halaman sempat tertutup saat menahan: ulangi set itu, jangan catat detik yang salah.
@@ -46,8 +46,8 @@ function render() {
   const s = cur && cur.steps[cur.i];
   document.body.className = cur ? `work ${s && cur.phase !== 'ready' ? cur.phase : ''}` : '';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(cur ? document.body : document.getElementById('top')).backgroundColor;
-  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage }[tab]();
-  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (tab === 'test' && k === 'results') || (tab === 'meal' && k === 'meals') || (tab === 'recipe' && k === 'recipes') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
+  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, cardio: cardioPage }[tab]();
+  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (tab === 'test' && k === 'results') || (tab === 'meal' && k === 'meals') || (tab === 'recipe' && k === 'recipes') || (tab === 'cardio' && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
   tick();
 }
 
@@ -135,6 +135,7 @@ function setStage(k, d) { data.stages[k] = Math.min(T[k].stages.length - 1, Math
 const DO = {
   ...MEAL_DO,
   ...RECIPE_DO,
+  ...CARDIO_DO,
   tab: k => { tab = k; armed = null; open = null; render(); scrollTo(0, 0); },
   start: () => begin(),
   solo: k => begin(k),
@@ -208,6 +209,8 @@ document.addEventListener('change', async e => {
   const ids = new Set(data.logs.map(l => l.id)), seen = new Set(data.tests.map(t => JSON.stringify(t)));
   data.logs = data.logs.concat(d.logs.filter(l => !ids.has(l.id))).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   data.tests = data.tests.concat(d.tests.filter(t => !seen.has(JSON.stringify(t)))).sort((a, b) => a.date.localeCompare(b.date));
+  const had = new Set(data.cardio.map(c => c.id));
+  data.cardio = data.cardio.concat(d.cardio.filter(c => !had.has(c.id))).sort(L.byDate);
   for (const k in d.stages) data.stages[k] = Math.max(data.stages[k] || 0, d.stages[k]);
   save(); render(); toast('Cadangan digabungkan');
 });
