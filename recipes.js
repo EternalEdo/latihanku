@@ -4,13 +4,13 @@
 const RECIPES = [{
   id: 'orek-tempe-tahu-telur', icon: '🍳', name: 'Orak-arik tempe tahu telur', time: '± 20 menit', priced: 'Desember 2026',
   buy: [
-    { name: 'Tempe', qty: 125, unit: 'g', pack: 300, label: 'papan', price: 5000, prep: 'potong dadu kecil' },
+    { name: 'Tempe', qty: 125, unit: 'g', pack: 400, label: 'papan', price: 8000, prep: 'potong dadu kecil' },
     { name: 'Tahu kuning', qty: 150, unit: 'g', pack: 400, label: 'bungkus', price: 5000, prep: 'bilas, tiriskan, potong dadu' },
     { name: 'Telur ayam', qty: 2, unit: 'butir', pack: 4, label: 'x ¼ kg', price: 8500, prep: 'kocok' },
     { name: 'Bawang bombai', qty: 0.25, unit: 'buah', pack: 1, label: 'buah', price: 4000, prep: 'iris memanjang' },
     { name: 'Bawang merah', qty: 2, unit: 'siung', pack: 12, label: 'ons', price: 5000, prep: 'iris tipis' },
-    { name: 'Bawang putih', qty: 2, unit: 'siung', pack: 10, label: 'bonggol', price: 3000, prep: 'cincang' },
-    { name: 'Cengek', qty: 4, unit: 'buah', pack: 15, label: 'x 30 g', price: 3500, prep: 'iris serong' },
+    { name: 'Bawang putih', qty: 2, unit: 'siung', pack: 10, label: 'bungkus', price: 5000, prep: 'cincang' },
+    { name: 'Cengek', qty: 4, unit: 'buah', pack: 15, label: 'bungkus', price: 4000, prep: 'iris serong' },
     { name: 'Bawang daun', qty: 1, unit: 'batang', pack: 3, label: 'ikat kecil', price: 2000, prep: 'iris, pisahkan putih dan hijaunya' },
   ],
   pantry: [
@@ -31,10 +31,10 @@ const RECIPES = [{
 }, {
   id: 'tempe-kecap-telur-dadar', icon: '🍛', name: 'Tempe kecap telur dadar', time: '± 15 menit', priced: 'Desember 2026',
   buy: [
-    { name: 'Tempe', qty: 150, unit: 'g', pack: 300, label: 'papan', price: 5000, prep: 'iris tipis' },
+    { name: 'Tempe', qty: 150, unit: 'g', pack: 400, label: 'papan', price: 8000, prep: 'iris tipis' },
     { name: 'Telur ayam', qty: 2, unit: 'butir', pack: 4, label: 'x ¼ kg', price: 8500, prep: 'kocok dengan sejumput garam' },
-    { name: 'Bawang putih', qty: 2, unit: 'siung', pack: 10, label: 'bonggol', price: 3000, prep: 'cincang' },
-    { name: 'Cengek (opsional)', qty: 2, unit: 'buah', pack: 15, label: 'x 30 g', price: 3500, prep: 'iris serong' },
+    { name: 'Bawang putih', qty: 2, unit: 'siung', pack: 10, label: 'bungkus', price: 5000, prep: 'cincang' },
+    { name: 'Cengek (opsional)', qty: 2, unit: 'buah', pack: 15, label: 'bungkus', price: 4000, prep: 'iris serong' },
   ],
   pantry: [
     { name: 'Minyak goreng', qty: 3, unit: 'sdt' }, { name: 'Kecap manis', qty: 1, unit: 'sdm' }, { name: 'Air', qty: 3, unit: 'sdm' },
