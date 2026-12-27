@@ -168,6 +168,7 @@ const DO = {
     document.querySelectorAll(`[data-k^="${name}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
   },
   next: nextStep,
+  skip: () => { if (arm('skip' + cur.i)) nextStep(); }, // nomor gerakan ikut dicek, supaya tekanan kedua tidak mengenai gerakan lain
   go: enter,
   plus: () => bump(1),
   minus: () => bump(-1),

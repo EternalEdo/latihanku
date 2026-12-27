@@ -87,7 +87,7 @@ function work() {
     <label for="note">Catatan (boleh kosong)</label><textarea id="note" rows="2" maxlength="300"${cur.type === 'F' ? ' placeholder="Bagian yang paling kaku hari ini"' : ''}></textarea>
     ${btn('finish', 'Simpan latihan', 'pri big')}${btn('drop', 'Buang latihan ini', 'danger wide')}`;
 
-  const foot = `<div class="row foot">${btn('next', 'Lewati')}${btn('end', armed === 'end' ? 'Tekan lagi' : 'Akhiri')}</div>`;
+  const foot = `<div class="row foot">${btn('skip', armed === 'skip' + cur.i ? 'Tekan lagi' : `Lewati ${s.key ? T[s.key].name : 'pemanasan'}`)}${btn('end', armed === 'end' ? 'Tekan lagi' : 'Akhiri')}</div>`;
   const tag = `<div><span class="tag">Gerakan ${cur.i + 1} dari ${cur.steps.length}</span></div>`;
   if (cur.phase === 'rest') {
     const p = cur.last;
