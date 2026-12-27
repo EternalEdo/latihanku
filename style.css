@@ -210,3 +210,5 @@ a{color:var(--accent)}
 .strack i.mid{background:var(--focus)}
 .strack i.low{background:var(--bad)}
 .strack u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.notes{margin:8px 0 0;padding-left:22px}
+.notes li{padding:3px 0}

@@ -30,6 +30,7 @@ function home() {
       <h3 class="lbl">Pilih durasi</h3><div class="cards">${card('short', '', type === 'F' ? '30-35 menit' : '25-30 menit', 'Lengkap', !short)}${card('short', '1', type === 'F' ? '± 8 menit' : '5 menit', 'Saat lelah', short)}</div>
       ${btn('start', `Mulai ${sesi(type)} →`, 'pri big')}</section>
     ${upsBox(ups)}
+    ${notesHome()}
     ${backupNote()}
     ${type === 'F' ? flexBox() : ''}
     ${sleepHome()}

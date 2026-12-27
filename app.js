@@ -46,8 +46,8 @@ function render() {
   const s = cur && cur.steps[cur.i];
   document.body.className = cur ? `work ${s && cur.phase !== 'ready' ? cur.phase : ''}` : '';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(cur ? document.body : document.getElementById('top')).backgroundColor;
-  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, dokeh: dokehPage, cardio: cardioPage, body: bodyPage, sleep: sleepPage }[tab]();
-  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (['test', 'body', 'sleep'].includes(tab) && k === 'results') || (['meal', 'recipes', 'recipe', 'dokeh'].includes(tab) && k === 'meals') || (tab === 'cardio' && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
+  app.innerHTML = cur ? work() : { home, results, stages: stagesPage, guide, test: testPage, meals: mealsPage, meal: mealForm, recipes: recipesPage, recipe: recipePage, dokeh: dokehPage, cardio: cardioPage, body: bodyPage, sleep: sleepPage, notes: notesPage }[tab]();
+  tabs.innerHTML = TABS.map(([k, icon, n]) => `<button data-do="tab" data-k="${k}" ${tab === k || (['test', 'body', 'sleep'].includes(tab) && k === 'results') || (['meal', 'recipes', 'recipe', 'dokeh'].includes(tab) && k === 'meals') || (['cardio', 'notes'].includes(tab) && k === 'home') ? 'aria-current="page"' : ''}><span>${icon}</span>${n}</button>`).join('');
   tick();
 }
 
@@ -149,6 +149,7 @@ const DO = {
   ...BODY_DO,
   ...SLEEP_DO,
   ...HIST_DO,
+  ...NOTE_DO,
   tab: k => { if (k !== 'results') fresh = []; tab = k; armed = null; open = null; render(); scrollTo(0, 0); },
   start: () => begin(),
   solo: k => begin(k),
@@ -240,6 +241,9 @@ checkBadges();
 if (!cur) { draft = read(DRAFT); if (draft) { draft.photo = null; tab = 'meal'; } } // lanjutkan isian yang belum disimpan
 render();
 store('readonly', s => s.getAll()).then(list => { meals = list; if (!cur && tab !== 'meal') render(); }).catch(() => toast('Penyimpanan makanan tidak tersedia'));
+takeNoteLink();
+addEventListener('hashchange', takeNoteLink);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNotes(); });
 if (data.logs.length && navigator.storage && navigator.storage.persist) navigator.storage.persist(); // minta browser tidak membuang data
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const had = navigator.serviceWorker.controller;
