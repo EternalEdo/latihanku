@@ -21,7 +21,7 @@ const Logic = (() => {
     push: { name: 'Push up', unit: 'rep', strength: true, stages: [[8, 10], [10, 12]].map(([lo, hi]) => (
       { name: 'Push up', how: 'Badan lurus, dada turun dekat lantai. Sisakan 1-2 rep.', sets: 3, lo, hi, goal: hi, rest: 90 })) },
     pike: { name: 'Pike push up', unit: 'rep', strength: true, stages: [[2, 3], [3, 3], [3, 5]].map(([sets, r]) => (
-      { name: 'Pike push up', how: 'Pinggul tinggi, kepala turun ke depan tangan. Jangan sampai maksimal.', sets, lo: r, hi: r, goal: r, rest: 90 })) },
+      { name: 'Pike push up', how: 'Jalankan kaki mendekati tangan sampai pinggul jauh lebih tinggi dari bahu, lutut boleh ditekuk. Kepala turun ke depan tangan. Jangan sampai maksimal.', sets, lo: r, hi: r, goal: r, rest: 90 })) },
     // sides: set berganti kiri dan kanan, jadi 4 set = 2 per kaki
     split: { name: 'Split squat', unit: 'rep', strength: true, stages: [[4, 8], [4, 10], [6, 10]].map(([sets, r]) => (
       { name: 'Split squat', how: 'Satu kaki di depan, satu di belakang. Turun lurus sampai lutut belakang hampir menyentuh lantai, dorong dengan tumit depan. Boleh pegang dinding.', sets, lo: r, hi: r, goal: r, rest: 45, sides: true })) },
@@ -30,20 +30,21 @@ const Logic = (() => {
     hollow: { name: 'Hollow hold', unit: 'detik', fixed: true, stages: [
       { name: 'Hollow body hold', how: 'Punggung bawah menempel lantai. Boleh tekuk lutut.', sets: 2, lo: 15, hi: 20, goal: null, rest: 45 } ] },
     legs: { name: 'Angkat kaki duduk', unit: 'rep', fixed: true, strength: true, stages: [
-      { name: 'Angkat kaki lurus sambil duduk', how: 'Duduk tegak, tangan di samping paha, angkat kaki pelan, tahan 1-2 detik di atas.', sets: 3, lo: 8, hi: 8, goal: null, rest: 45 } ] },
+      { name: 'Seated leg raise (angkat kaki lurus sambil duduk)', how: 'Duduk tegak, tangan di samping paha, angkat kaki pelan, tahan 1-2 detik di atas. Kalau badan mundur: sandarkan punggung ke dinding, angkat satu kaki bergantian, atau tekuk lutut sedikit.', sets: 3, lo: 8, hi: 8, goal: null, rest: 45 } ] },
   };
   // Kelenturan: tiap set 30-45 detik, berhenti otomatis di 45.
-  const flex = (name, sets, how, sides) => ({ name, unit: 'detik', fixed: true, flex: true, stages: [{ name, how: how + ' Tarikan ringan sampai sedang, napas pelan.', sets, lo: 30, hi: 45, goal: null, rest: 15, ...(sides ? { sides } : {}) }] });
+  // Nama tahap memakai nama umum (Inggris) supaya bisa dicari di YouTube atau Google.
+  const flex = (name, search, sets, how, sides) => ({ name, unit: 'detik', fixed: true, flex: true, stages: [{ name: `${search} (${name.toLowerCase()})`, how: how + ' Tarikan ringan sampai sedang, napas pelan.', sets, lo: 30, hi: 45, goal: null, rest: 15, ...(sides ? { sides } : {}) }] });
   Object.assign(TRACKS, {
-    fham: flex('Hamstring duduk', 6, 'Satu kaki lurus, kaki lain ditekuk ke samping. Condong ke depan dari pinggul, punggung tetap panjang.', true),
-    fhip: flex('Pinggul depan', 4, 'Posisi lunge, lutut belakang di lantai. Kencangkan bokong, lalu dorong pinggul sedikit ke depan. Sisi yang disebut adalah kaki belakang.', true),
-    fglute: flex('Bokong angka 4', 4, 'Berbaring, letakkan mata kaki di atas lutut kaki lain, lalu tarik paha ke arah dada. Sisi yang disebut adalah kaki yang disilangkan.', true),
-    fadd: flex('Paha dalam', 2, 'Duduk, satukan kedua telapak kaki, lutut dibiarkan turun ke samping. Jangan menekan lutut dengan tangan.'),
-    fcalf: flex('Betis di dinding', 4, 'Tangan di dinding, kaki belakang lurus dan tumit menempel lantai. Sisi yang disebut adalah kaki belakang.', true),
-    fbahu: flex('Bahu dan ketiak', 3, 'Berdiri menghadap dinding, telapak setinggi dada. Mundur, lengan lurus, bungkuk dari pinggul, lalu biarkan dada turun ke arah lantai.'),
-    fdada: flex('Dada di pintu', 2, 'Lengan bawah di kedua sisi kusen pintu, siku setinggi bahu. Condong pelan ke depan. Turunkan siku kalau bahu depan terasa menjepit.'),
-    fback: flex('Perut dan punggung', 2, 'Tengkurap, tumpu di lengan bawah, angkat dada pelan. Pinggul tetap di lantai. Kurangi kalau pinggang menekan.'),
-    fwrist: flex('Pergelangan tangan', 2, 'Berlutut, telapak di lantai dengan jari ke arah lutut. Geser badan ke belakang sedikit saja.'),
+    fham: flex('Hamstring duduk', 'Seated single-leg hamstring stretch', 6, 'Satu kaki lurus, kaki lain ditekuk ke samping. Condong ke depan dari pinggul, punggung tetap panjang.', true),
+    fhip: flex('Pinggul depan', 'Half-kneeling hip flexor stretch', 4, 'Posisi lunge, lutut belakang di lantai. Kencangkan bokong, lalu dorong pinggul sedikit ke depan. Sisi yang disebut adalah kaki belakang.', true),
+    fglute: flex('Bokong angka 4', 'Supine figure 4 stretch', 4, 'Berbaring, letakkan mata kaki di atas lutut kaki lain, lalu tarik paha ke arah dada. Sisi yang disebut adalah kaki yang disilangkan.', true),
+    fadd: flex('Paha dalam', 'Butterfly stretch', 2, 'Duduk, satukan kedua telapak kaki, lutut dibiarkan turun ke samping. Jangan menekan lutut dengan tangan.'),
+    fcalf: flex('Betis di dinding', 'Standing wall calf stretch', 4, 'Tangan di dinding, kaki belakang lurus dan tumit menempel lantai. Sisi yang disebut adalah kaki belakang.', true),
+    fbahu: flex('Bahu dan ketiak', 'Wall lat stretch', 3, 'Berdiri menghadap dinding, telapak setinggi dada. Mundur, lengan lurus, bungkuk dari pinggul, lalu biarkan dada turun ke arah lantai.'),
+    fdada: flex('Dada di pintu', 'Doorway chest stretch', 2, 'Lengan bawah di kedua sisi kusen pintu, siku setinggi bahu. Condong pelan ke depan. Turunkan siku kalau bahu depan terasa menjepit.'),
+    fback: flex('Perut dan punggung', 'Sphinx stretch', 2, 'Tengkurap, tumpu di lengan bawah, angkat dada pelan. Pinggul tetap di lantai. Kurangi kalau pinggang menekan.'),
+    fwrist: flex('Pergelangan tangan', 'Kneeling wrist flexor stretch', 2, 'Berlutut, telapak di lantai dengan jari ke arah lutut. Geser badan ke belakang sedikit saja.'),
   });
   const WARM = {
     F: ['Jalan di tempat 1-2 menit, lewati kalau baru selesai lari', 'Ayun kaki depan-belakang 10x per kaki', 'Putar pinggul dan bahu 30 detik'],
